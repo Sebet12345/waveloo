@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 export { supabase };
-export const brand = { name: 'Nova', accent: '#7C6CFF' };
+export const brand = { name: 'Wavelo', accent: '#7C6CFF' };
 
 export type Profile = {
   id: string; username: string; display_name: string; username_changed_at: string | null;
@@ -74,8 +74,9 @@ export const errText = (e: unknown) => (e && typeof e === 'object' && 'message' 
 export const hexOk = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
 
 const PREFS = 'nova.prefs';
-export type Prefs = { notify: boolean };
-export const getPrefs = (): Prefs => { try { return { notify: true, ...JSON.parse(localStorage.getItem(PREFS) ?? '{}') }; } catch { return { notify: true }; } };
+export type Prefs = { notify: boolean; sound: boolean; volume: number };
+const defaultPrefs: Prefs = { notify: true, sound: true, volume: 0.6 };
+export const getPrefs = (): Prefs => { try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem(PREFS) ?? '{}') }; } catch { return defaultPrefs; } };
 export const setPrefs = (p: Prefs) => { try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch { /* ignore */ } };
 
 export const FRAMES: [string, string][] = [['none', 'None'], ['clean', 'Thin ring'], ['ring', 'Solid ring'], ['sketch', 'Sketch'], ['hex', 'Hexagon'], ['spikes', 'Spikes'], ['gear', 'Gear'], ['sparkle', 'Sparkles'],

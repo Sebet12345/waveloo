@@ -255,7 +255,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
           <div className="input-row">
             {canAttach && <label className="icon-btn" title="Attach files" aria-label="Attach files"><IconClip /><input type="file" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ''; }} /></label>}
             <textarea rows={1} placeholder={`Message ${title}`} maxLength={4000} value={draft} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} onPaste={onPaste} />
-            <button type="button" className="icon-btn" title="Nova emoji" aria-label="Choose a Nova emoji" onClick={() => setPick(pick === 'composer' ? null : 'composer')}><IconSmile /></button>
+            <button type="button" className="icon-btn" title="Wavelo emoji" aria-label="Choose a Wavelo emoji" onClick={() => setPick(pick === 'composer' ? null : 'composer')}><IconSmile /></button>
             <button className="send" disabled={busy}>{busy ? '…' : 'Send'}</button>
             {pick === 'composer' && <div className="pop up"><EmojiPicker onPick={(e) => { setDraft(draft + e); setPick(null); }} /></div>}
           </div>

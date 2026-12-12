@@ -1,5 +1,5 @@
 import { CSSProperties, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Channel, Friendship, Member, Message, Profile, Role, Space, Status, errText, getPrefs, supabase } from './lib';
+import { Channel, Friendship, Member, Message, Profile, Role, Space, Status, brand, errText, getPrefs, supabase } from './lib';
 import { getTheme, normalize, setTheme, useTheme } from './theme';
 import Friends from './Friends';
 import Pane, { Person } from './Pane';
@@ -7,6 +7,8 @@ import ProfileCard from './ProfileCard';
 import UserSettings from './Settings';
 import SpaceSettings from './SpaceSettings';
 import { Avatar, AvatarImg, Dot, Modal, NameText, Tabs } from './ui';
+import logo from './assets/wavelo-logo.png.asset.json';
+import { initSounds, playMessageSound, wantsMessageSound } from './sounds';
 import { IconMenu, IconPlus, IconSettings, IconUsers } from './icons';
 
 type Dm = { id: string; peer: Profile };
@@ -108,6 +110,7 @@ export default function Shell({ userId }: { userId: string }) {
       setUnread((u) => ({ ...u, [scope]: (u[scope] ?? 0) + 1 }));
       const mention = new RegExp(`(^|\\W)@(${L.me.username}|everyone)\\b`, 'i').test(m.body);
       const dm = L.dms.find((d) => d.id === scope);
+      if (wantsMessageSound({ own: false, dm: !!dm, mention, chatOpen: false, status: L.status, enabled: getPrefs().sound })) playMessageSound();
       if (!getPrefs().notify || L.status === 'dnd' || !(dm || mention) || document.hasFocus() || !('Notification' in window) || Notification.permission !== 'granted') return;
       const sender = dm?.peer.display_name ?? 'Someone';
       new Notification(dm ? sender : `#${L.channels.find((c) => c.id === scope)?.name ?? 'channel'}`, { body: m.body.slice(0, 100) || 'Attachment' });
@@ -115,11 +118,12 @@ export default function Shell({ userId }: { userId: string }) {
     return () => { supabase.removeChannel(ch); };
   }, [userId]);
 
+  useEffect(() => initSounds(), []);
   const activeId = target && target.t !== 'friends' ? target.id : null;
   const clearActive = useCallback(() => { if (activeId) setUnread((u) => (u[activeId] ? { ...u, [activeId]: 0 } : u)); }, [activeId]);
   useEffect(() => { clearActive(); window.addEventListener('focus', clearActive); return () => window.removeEventListener('focus', clearActive); }, [clearActive]);
   const total = Object.values(unread).reduce((a, b) => a + b, 0);
-  useEffect(() => { document.title = `${total ? `(${total}) ` : ''}Nova`; }, [total]);
+  useEffect(() => { document.title = `${total ? `(${total}) ` : ''}${brand.name}`; }, [total]);
 
   // ───────── presence ─────────
   const presCh = useRef<ReturnType<typeof supabase.channel> | null>(null);
@@ -226,10 +230,10 @@ export default function Shell({ userId }: { userId: string }) {
 
   return (
     <div className={`app${navOpen ? ' nav-open' : ''}`} style={style}>
-      <header className="mobile-bar"><button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen(true)}><IconMenu /></button><b>{sp?.name ?? dm?.peer.display_name ?? (target?.t === 'friends' ? 'Friends' : 'Nova')}</b></header>
+      <header className="mobile-bar"><button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen(true)}><IconMenu /></button><b>{sp?.name ?? dm?.peer.display_name ?? (target?.t === 'friends' ? 'Friends' : brand.name)}</b></header>
       {navOpen && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
       <nav className="rail" aria-label="Spaces">
-        <button className={`tile${!space ? ' on' : ''}`} title="Home" onClick={() => { setSpace(null); setTarget({ t: 'friends' }); }}>N{!space ? null : (Object.entries(unread).some(([id, n]) => n && dms.some((d) => d.id === id)) && <i className="badge" />)}</button>
+        <button className={`tile${!space ? ' on' : ''}`} title="Home" onClick={() => { setSpace(null); setTarget({ t: 'friends' }); }}><img src={logo.url} alt="" />{!space ? null : (Object.entries(unread).some(([id, n]) => n && dms.some((d) => d.id === id)) && <i className="badge" />)}</button>
         {spaces.map((s) => (
           <button key={s.id} className={`tile${s.id === space ? ' on' : ''}`} title={s.name} onClick={() => { setSpace(s.id); setTarget(null); }}>
             {s.icon_path ? <AvatarImg path={s.icon_path} alt={s.name} /> : s.name.slice(0, 2).toUpperCase()}

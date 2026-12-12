@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { brand, supabase } from './lib';
+import logo from './assets/wavelo-logo.png.asset.json';
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
 
@@ -43,6 +44,7 @@ export default function Auth({ recovery = false, onDone }: { recovery?: boolean;
   }
   return (
     <form className="auth" onSubmit={submit}>
+      <img className="auth-logo" src={logo.url} alt="" width={88} height={88} />
       <h1>{brand.name}</h1>
       {mode !== 'reset' && field('email', 'Email', 'email')}
       {mode !== 'forgot' && field('password', mode === 'reset' ? 'New password' : 'Password', 'password')}

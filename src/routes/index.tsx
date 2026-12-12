@@ -7,10 +7,10 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Nova" },
-      { name: "description", content: "Nova — chat with friends in DMs and community spaces." },
-      { property: "og:title", content: "Nova" },
-      { property: "og:description", content: "Nova — chat with friends in DMs and community spaces." },
+      { title: "Wavelo" },
+      { name: "description", content: "Wavelo — chat with friends in DMs and community spaces." },
+      { property: "og:title", content: "Wavelo" },
+      { property: "og:description", content: "Wavelo — chat with friends in DMs and community spaces." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

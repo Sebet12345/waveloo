@@ -10,7 +10,7 @@ export type Theme = {
 type Colors = Pick<Theme, 'accent' | 'bg' | 'side' | 'panel' | 'line' | 'text' | 'muted'>;
 
 export const presets: Record<string, Colors> = {
-  Nova: { accent: '#7C6CFF', bg: '#0D0E12', side: '#13151B', panel: '#1B1E26', line: '#2A2E3A', text: '#ECEEF4', muted: '#8A90A2' },
+  Wavelo: { accent: '#7C6CFF', bg: '#0D0E12', side: '#13151B', panel: '#1B1E26', line: '#2A2E3A', text: '#ECEEF4', muted: '#8A90A2' },
   Graphite: { accent: '#3DDC97', bg: '#101112', side: '#161819', panel: '#202324', line: '#2E3234', text: '#EEF1F0', muted: '#8E9794' },
   Rose: { accent: '#FF5C8A', bg: '#120E11', side: '#191317', panel: '#241A20', line: '#38262E', text: '#F6ECF0', muted: '#A38F98' },
   Midnight: { accent: '#4DA3FF', bg: '#0A0F1E', side: '#0F1730', panel: '#152041', line: '#223059', text: '#E8EEFF', muted: '#8A98C4' },
@@ -22,7 +22,7 @@ export const presets: Record<string, Colors> = {
 };
 
 export const defaultTheme: Theme = {
-  preset: 'Nova', ...(presets['Nova'] as Colors), font: 'system', fontSize: 14, radius: 8, sidebar: 250,
+  preset: 'Wavelo', ...(presets['Wavelo'] as Colors), font: 'system', fontSize: 14, radius: 8, sidebar: 250,
   density: 'cozy', layout: 'flat', time24: true, animations: true, showAvatars: true, customCss: '',
 };
 
@@ -45,10 +45,12 @@ const clamp = (n: unknown, lo: number, hi: number, d: number) => (typeof n === '
 export function normalize(raw: unknown): Theme {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const d = defaultTheme;
-  const named = typeof r['preset'] === 'string' ? presets[r['preset']] : undefined;
+  // Themes saved before the rename still carry the old preset name.
+  const preset = r['preset'] === 'Nova' ? 'Wavelo' : r['preset'];
+  const named = typeof preset === 'string' ? presets[preset] : undefined;
   const color = (k: keyof Colors) => named?.[k] ?? (isHex(r[k]) ? (r[k] as string) : d[k]);
   return {
-    preset: typeof r['preset'] === 'string' ? r['preset'].slice(0, 30) : 'Custom',
+    preset: typeof preset === 'string' ? preset.slice(0, 30) : 'Custom',
     accent: color('accent'), bg: color('bg'), side: color('side'), panel: color('panel'), line: color('line'), text: color('text'), muted: color('muted'),
     font: r['font'] === 'serif' || r['font'] === 'mono' || r['font'] === 'rounded' ? r['font'] : 'system',
     fontSize: clamp(r['fontSize'], 11, 20, d.fontSize), radius: clamp(r['radius'], 0, 28, d.radius), sidebar: clamp(r['sidebar'], 200, 360, d.sidebar),
@@ -101,6 +103,6 @@ export const initTheme = () => applyTheme(current);
 export const exportTheme = (t: Theme) => JSON.stringify({ nova_theme: 1, ...t }, null, 2);
 export function importTheme(text: string): Theme {
   const data = JSON.parse(text);
-  if (!data || data.nova_theme !== 1) throw new Error('This is not a Nova theme file.');
+  if (!data || data.nova_theme !== 1) throw new Error('This is not a Wavelo theme file.');
   return normalize(data);
 }

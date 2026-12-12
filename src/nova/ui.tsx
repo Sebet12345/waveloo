@@ -81,7 +81,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: string[]; value: string;
 }
 
 export function EmojiPicker({ onPick }: { onPick: (e: string) => void }) {
-  return <div className="emoji-pop" role="group" aria-label="Nova emoji">{CUSTOM_EMOJI.map(([key, label]) => (
+  return <div className="emoji-pop" role="group" aria-label="Wavelo emoji">{CUSTOM_EMOJI.map(([key, label]) => (
     <button key={key} type="button" title={label} aria-label={label} onClick={() => onPick(shortcode(key))}><Emoji code={shortcode(key)} size={26} /></button>
   ))}</div>;
 }

@@ -29,8 +29,11 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Nova (migrated app)
+## Wavelo (migrated app, formerly Nova)
 - The chat app lives in src/nova and renders from src/routes/index.tsx with ssr:false, because session, theme and realtime are browser-only.
 - The avatars bucket is private (workspace blocks public buckets); show avatars, banners and space icons via useAvatarUrl/AvatarImg signed URLs, never getPublicUrl.
 - Usernames are plain text with a unique index on lower(username) (citext is unsupported on Cloud).
 - .lovable/migrate-external-project/ledger.json tracks what the import still owes (records, users, files); update it when one lands.
+- User-facing name comes from `brand.name` in src/nova/lib.ts; internal identifiers (src/nova, nova.* storage keys, nova_theme, :nv_: codes, DB) keep the old name so saved settings survive.
+- All app sounds (message, later call sounds) go through src/nova/sounds.ts: one AudioContext, volume from prefs, pure decision helpers tested in src/test/sounds.test.ts.
+- Brand media (logo, sound files) are CDN pointers in src/nova/assets; only favicon.png and apple-touch-icon.png are real files in public/.

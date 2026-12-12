@@ -5,6 +5,7 @@ import { Theme, defaultTheme, exportTheme, importTheme, presets, setTheme, useTh
 import { Avatar, ColorPicker, Modal, NameText, Tabs } from './ui';
 import AvatarCropper from './AvatarCropper';
 import { BadgeIcon } from './icons';
+import { playMessageSound } from './sounds';
 
 const COLORS: [keyof Theme, string][] = [['accent', 'Accent'], ['bg', 'Background'], ['side', 'Sidebar'], ['panel', 'Panels'], ['line', 'Borders'], ['text', 'Text'], ['muted', 'Muted text']];
 
@@ -16,7 +17,7 @@ function Appearance() {
   function download() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([exportTheme(t)], { type: 'application/json' }));
-    a.download = `nova-theme-${t.preset.toLowerCase()}.json`; a.click(); URL.revokeObjectURL(a.href);
+    a.download = `wavelo-theme-${t.preset.toLowerCase()}.json`; a.click(); URL.revokeObjectURL(a.href);
   }
   async function upload(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
@@ -133,6 +134,7 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
   const changePw = (e: FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await supabase.auth.updateUser({ password: pw }); if (error) throw error; setPw('');
   }, 'Password changed.'); };
+  const savePrefs = (p: typeof prefs) => { setP(p); setPrefs(p); };
   async function toggleNotify(on: boolean) {
     if (on && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
     const p = { ...prefs, notify: on }; setP(p); setPrefs(p);
@@ -157,7 +159,7 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
               <div className="namefonts">{NAME_FONTS.map(([k, label]) => (
                 <button type="button" key={k} className={f.name_font === k ? 'on' : ''} onClick={() => setF({ ...f, name_font: k })}>
                   <NameText name={f.display_name.trim() || me.display_name} font={k} /><small>{label}</small></button>))}</div>
-              <small>Only your name changes, the rest of Nova keeps its font.</small>
+              <small>Only your name changes, the rest of Wavelo keeps its font.</small>
               <h3>Name effect</h3>
               <div className="row-btns">{NAME_EFFECTS.map(([k, l]) => (
                 <button type="button" key={k} className={f.name_effect === k ? 'on' : ''} onClick={() => setF({ ...f, name_effect: k })}>{l}</button>))}</div>
@@ -202,7 +204,12 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       {tab === 'Notifications' && (
         <div className="stack">
           <label className="check"><input type="checkbox" checked={prefs.notify} onChange={(e) => toggleNotify(e.target.checked)} />Desktop notifications for DMs and @mentions</label>
-          <small>Only shown while Nova isn’t focused. “Do not disturb” silences them.</small>
+          <small>Only shown while Wavelo isn’t focused. “Do not disturb” silences them.</small>
+          <h3>Sounds</h3>
+          <label className="check"><input type="checkbox" checked={prefs.sound} onChange={(e) => savePrefs({ ...prefs, sound: e.target.checked })} />Play a sound for new DMs and @mentions</label>
+          <label>Volume: {Math.round(prefs.volume * 100)}%<input type="range" min={0} max={100} step={5} value={Math.round(prefs.volume * 100)} onChange={(e) => savePrefs({ ...prefs, volume: Number(e.target.value) / 100 })} /></label>
+          <div className="row-btns"><button type="button" onClick={() => playMessageSound({ test: true })}>Play test sound</button></div>
+          <small>Sounds stay off while your status is “Do not disturb”, and never play for the chat you have open.</small>
         </div>
       )}
       {note && <p role="status">{note}</p>}
