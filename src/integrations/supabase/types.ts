@@ -14,13 +14,604 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bans: {
+        Row: {
+          banned_by: string | null
+          created_at: string
+          reason: string | null
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          banned_by?: string | null
+          created_at?: string
+          reason?: string | null
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          created_at?: string
+          reason?: string | null
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bans_banned_by_fkey"
+            columns: ["banned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bans_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blocks: {
+        Row: {
+          blocked: string
+          blocker: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked: string
+          blocker?: string
+        }
+        Update: {
+          blocked?: string
+          blocker?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_fkey"
+            columns: ["blocked"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_fkey"
+            columns: ["blocker"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      channels: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          position: number
+          space_id: string
+          topic: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          position?: number
+          space_id: string
+          topic?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          position?: number
+          space_id?: string
+          topic?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channels_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          id: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          id?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_user_a_fkey"
+            columns: ["user_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_user_b_fkey"
+            columns: ["user_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          requested_by: string
+          status: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          requested_by: string
+          status?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          requested_by?: string
+          status?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_a_fkey"
+            columns: ["user_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_b_fkey"
+            columns: ["user_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          max_uses: number | null
+          space_id: string
+          uses: number
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          max_uses?: number | null
+          space_id: string
+          uses?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          max_uses?: number | null
+          space_id?: string
+          uses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invites_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_roles: {
+        Row: {
+          role_id: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role_id: string
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          role_id?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_roles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_roles_space_id_user_id_fkey"
+            columns: ["space_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "space_members"
+            referencedColumns: ["space_id", "user_id"]
+          },
+        ]
+      }
+      message_reactions: {
+        Row: {
+          emoji: string
+          message_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          emoji: string
+          message_id: number
+          user_id?: string
+        }
+        Update: {
+          emoji?: string
+          message_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attachments: NonNullable<Json>
+          body: string
+          channel_id: string | null
+          conversation_id: string | null
+          created_at: string
+          edited_at: string | null
+          id: number
+          reply_to: number | null
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          body: string
+          channel_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          edited_at?: string | null
+          id?: never
+          reply_to?: number | null
+          sender_id?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          body?: string
+          channel_id?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          edited_at?: string | null
+          id?: never
+          reply_to?: number | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_frame: string
+          avatar_path: string | null
+          badges: string[]
+          banner_color: string | null
+          banner_color2: string | null
+          banner_fx: string
+          banner_path: string | null
+          bio: string | null
+          card_style: string
+          custom_status: string | null
+          display_name: string
+          frame_color: string | null
+          id: string
+          name_color: string | null
+          name_color2: string | null
+          name_effect: string
+          name_font: string
+          pronouns: string | null
+          theme: Json | null
+          username: string
+          username_changed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_frame?: string
+          avatar_path?: string | null
+          badges?: string[]
+          banner_color?: string | null
+          banner_color2?: string | null
+          banner_fx?: string
+          banner_path?: string | null
+          bio?: string | null
+          card_style?: string
+          custom_status?: string | null
+          display_name: string
+          frame_color?: string | null
+          id: string
+          name_color?: string | null
+          name_color2?: string | null
+          name_effect?: string
+          name_font?: string
+          pronouns?: string | null
+          theme?: Json | null
+          username: string
+          username_changed_at?: string | null
+        }
+        Update: {
+          avatar_frame?: string
+          avatar_path?: string | null
+          badges?: string[]
+          banner_color?: string | null
+          banner_color2?: string | null
+          banner_fx?: string
+          banner_path?: string | null
+          bio?: string | null
+          card_style?: string
+          custom_status?: string | null
+          display_name?: string
+          frame_color?: string | null
+          id?: string
+          name_color?: string | null
+          name_color2?: string | null
+          name_effect?: string
+          name_font?: string
+          pronouns?: string | null
+          theme?: Json | null
+          username?: string
+          username_changed_at?: string | null
+        }
+        Relationships: []
+      }
+      roles: {
+        Row: {
+          color: string
+          id: string
+          name: string
+          permissions: string[]
+          position: number
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          id?: string
+          name: string
+          permissions?: string[]
+          position?: number
+          space_id: string
+        }
+        Update: {
+          color?: string
+          id?: string
+          name?: string
+          permissions?: string[]
+          position?: number
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roles_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_members: {
+        Row: {
+          joined_at: string
+          nickname: string | null
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          nickname?: string | null
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          nickname?: string | null
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_members_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces: {
+        Row: {
+          accent: string | null
+          created_at: string
+          default_permissions: string[]
+          description: string | null
+          icon_path: string | null
+          id: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent?: string | null
+          created_at?: string
+          default_permissions?: string[]
+          description?: string | null
+          icon_path?: string | null
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          accent?: string | null
+          created_at?: string
+          default_permissions?: string[]
+          description?: string | null
+          icon_path?: string | null
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spaces_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      blocked_between: { Args: { a: string; b: string }; Returns: boolean }
+      can_attach_scope: { Args: { scope: string }; Returns: boolean }
+      can_manage_space_icon: { Args: { scope: string }; Returns: boolean }
+      can_read_scope: { Args: { scope: string }; Returns: boolean }
+      create_space: { Args: { space_name: string }; Returns: string }
+      find_user_id: { Args: { name: string }; Returns: string }
+      friend_request: { Args: { other: string }; Returns: string }
+      has_perm: { Args: { perm: string; sid: string }; Returns: boolean }
+      is_member: { Args: { sid: string }; Returns: boolean }
+      join_space: { Args: { invite_code: string }; Returns: string }
+      kick_member: {
+        Args: { do_ban?: boolean; sid: string; uid: string; why?: string }
+        Returns: undefined
+      }
+      leave_space: { Args: { sid: string }; Returns: undefined }
+      open_dm: { Args: { other: string }; Returns: string }
+      remove_friend: { Args: { other: string }; Returns: undefined }
+      set_member_role: {
+        Args: { on_off: boolean; rid: string; sid: string; uid: string }
+        Returns: undefined
+      }
+      top_position: { Args: { sid: string; uid: string }; Returns: number }
+      unban_member: { Args: { sid: string; uid: string }; Returns: undefined }
+      username_available: { Args: { name: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
