@@ -1,17 +1,107 @@
 [
-  {"capability":"code","source":"nova-source-v10.zip: TanStack Start app, chat UI in src/nova, routes / only","outcome":"migrate","status":"pending","next_action":"Copy src/nova, root and index routes into the project"},
-  {"capability":"schema","source":"supabase/migrations 001-008 (13 tables, RLS, RPCs); find_user_id, can_see_profile, can_read_avatar exist only in generated types","outcome":"migrate","status":"pending","next_action":"Recreate in Lovable Cloud; rebuild the three functions missing from the migration files"},
-  {"capability":"records","source":"Source Lovable Cloud / Supabase database; no export attached","outcome":"migrate","status":"pending","next_action":"User exports application tables as CSV or JSON"},
-  {"capability":"auth identities","source":"Supabase Auth email + password; no user export attached","outcome":"migrate","status":"pending","next_action":"User exports users (email, original user ID); then import with first-login email verification and new password"},
-  {"capability":"authorization","source":"RLS policies, column grants, security-definer RPCs, role hierarchy guards","outcome":"migrate","status":"pending","next_action":"Recreate with schema and verify cross-user isolation"},
-  {"capability":"uploaded file bytes","source":"Storage buckets avatars (private) and attachments (private); no files attached","outcome":"migrate","status":"pending","next_action":"Create buckets and policies; user supplies existing files if they must be kept"},
-  {"capability":"external providers","source":"Google Fonts stylesheet only; no payments, email provider, AI or analytics found","outcome":"preserve","status":"pending","next_action":"Keep the font link in the root head"},
-  {"capability":"public endpoints","source":"none found","outcome":"none","status":"verified","next_action":""},
-  {"capability":"callbacks","source":"Auth email links redirect to window.location.origin","outcome":"migrate","status":"pending","next_action":"Works from the new app origin; verify sign-up and reset links"},
-  {"capability":"webhooks","source":"none found","outcome":"none","status":"verified","next_action":""},
-  {"capability":"schedules","source":"none found (cron-auth.ts is generated scaffolding, unused)","outcome":"none","status":"verified","next_action":""},
-  {"capability":"realtime","source":"postgres_changes on messages, conversations, reactions, friendships, spaces, members, channels, roles; presence and broadcast channels","outcome":"migrate","status":"pending","next_action":"Add tables to the realtime publication and verify live delivery"},
-  {"capability":"secrets","source":"none required by app code","outcome":"none","status":"verified","next_action":""},
-  {"capability":"cutover","source":"Old app keeps running on its own backend","outcome":"pending","status":"pending","next_action":"After data and users are imported, user points people to the new app"},
-  {"capability":"verification","source":"-","outcome":"pending","status":"pending","next_action":"Build, sign-up, DM, space, upload and isolation checks"}
+ {
+  "capability": "code",
+  "source": "nova-source-v10.zip: TanStack Start app, chat UI in src/nova, routes / only",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "Build passes; sign-in screen and signed-in shell load"
+ },
+ {
+  "capability": "schema",
+  "source": "supabase/migrations 001-008 (13 tables, RLS, RPCs); find_user_id, can_see_profile, can_read_avatar exist only in generated types",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "Applied as drizzle migrations 0000-0002. find_user_id rebuilt; can_see_profile and can_read_avatar existed only in the source database (not in the archive, unused by app code) and were not recreated; profile and avatar read rules follow the archive's migration files"
+ },
+ {
+  "capability": "records",
+  "source": "Source Lovable Cloud / Supabase database; no export attached",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "User exports application tables as CSV or JSON"
+ },
+ {
+  "capability": "auth identities",
+  "source": "Supabase Auth email + password; no user export attached",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "User exports users (email, original user ID); then import with first-login email verification and new password"
+ },
+ {
+  "capability": "authorization",
+  "source": "RLS policies, column grants, security-definer RPCs, role hierarchy guards",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "Single-user create/read/delete checked; cross-user isolation needs a second account"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "Storage buckets avatars (private) and attachments (private); no files attached",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "Buckets and rules created; upload not exercised; existing files not supplied"
+ },
+ {
+  "capability": "external providers",
+  "source": "Google Fonts stylesheet only; no payments, email provider, AI or analytics found",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "public endpoints",
+  "source": "none found",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "callbacks",
+  "source": "Auth email links redirect to window.location.origin",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "Sign-up confirmation and password-reset links not exercised (need a real inbox)"
+ },
+ {
+  "capability": "webhooks",
+  "source": "none found",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "schedules",
+  "source": "none found (cron-auth.ts is generated scaffolding, unused)",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "realtime",
+  "source": "postgres_changes on messages, conversations, reactions, friendships, spaces, members, channels, roles; presence and broadcast channels",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "Tables published; live delivery between two people not exercised"
+ },
+ {
+  "capability": "secrets",
+  "source": "none required by app code",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "cutover",
+  "source": "Old app keeps running on its own backend",
+  "outcome": "pending",
+  "status": "pending",
+  "next_action": "After data and users are imported, user points people to the new app"
+ },
+ {
+  "capability": "verification",
+  "source": "-",
+  "outcome": "pending",
+  "status": "pending",
+  "next_action": "Done: build, bad-login refusal, signed-in shell, create space, send, reload, delete message. Open: sign-up email, DMs/friends between two accounts, uploads, isolation"
+ }
 ]
