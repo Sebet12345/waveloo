@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Nova (migrated app)
+- The chat app lives in src/nova and renders from src/routes/index.tsx with ssr:false, because session, theme and realtime are browser-only.
+- The avatars bucket is private (workspace blocks public buckets); show avatars, banners and space icons via useAvatarUrl/AvatarImg signed URLs, never getPublicUrl.
+- Usernames are plain text with a unique index on lower(username) (citext is unsupported on Cloud).
+- .lovable/migrate-external-project/ledger.json tracks what the import still owes (records, users, files); update it when one lands.
