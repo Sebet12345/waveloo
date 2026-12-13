@@ -199,7 +199,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   const onPaste = (e: ClipboardEvent) => { if (e.clipboardData.files.length && canAttach) { e.preventDefault(); addFiles(e.clipboardData.files); } };
   const onDrop = (e: DragEvent) => { e.preventDefault(); if (canAttach && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); };
 
-  const typers = Object.entries(typing).filter(([id]) => id !== me.id && !blocked.has(id)).map(([, v]) => v.name);
+  const typers = Object.entries(typing).filter(([id]) => id !== me.id && !blocked.has(id)).map(([id]) => (who(id) ? nameOf(id) : 'Someone'));
   let prev: Message | undefined; let prevDay = '';
 
   return (

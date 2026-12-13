@@ -21,7 +21,7 @@ type Sess = {
   accepted: boolean; negotiating: boolean; gotOffer: boolean; active: boolean; muted: boolean;
   lastHeard: number; lastLoud: number; lastRestart: number; queue: Promise<void>;
 };
-type Live = { dms: { id: string; peer: Profile }[]; status: Status; blocked: Set<string> };
+type Live = { dms: { id: string; peer: Profile }[]; status: Status; blocked: Set<string>; resolve: (p: Profile) => Profile };
 
 const ICE: RTCIceServer[] = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 const RING_MS = 35_000;
@@ -250,6 +250,7 @@ export function useCalls(userId: string, props: Live) {
         if (!peer) peer = ((await supabase.from('profiles').select('*').eq('id', row.caller_id).single()).data as Profile | null) ?? undefined;
         starting.current = false;
         if (!peer || S.current) return;
+        peer = live.current.resolve(peer);
         const n = open(row, 'in', peer, null);
         if (wantsRingtone({ status: live.current.status, volume: getPrefs().volume })) n.stopTone = startRingtone();
         n.ringTimer = window.setTimeout(() => { if (S.current === n && !n.accepted) teardown(`Missed call from ${peer.display_name}.`); }, RING_MS + 5000);

@@ -7,11 +7,17 @@ export function useAltOwners(meId: string): Set<string> | null {
   const [owners, setOwners] = useState<Set<string> | null>(null);
   useEffect(() => {
     let live = true;
-    supabase.from('profile_overrides').select('user_id').eq('viewer_id', meId).then(({ data, error }) => {
-      if (error) console.error(error);
-      if (live) setOwners(new Set((data ?? []).map((r) => r.user_id)));
-    });
-    return () => { live = false; };
+    const load = () => {
+      supabase.from('profile_overrides').select('user_id').eq('viewer_id', meId).then(({ data, error }) => {
+        if (!live) return;
+        if (error) { console.error(error); setOwners((old) => old ?? new Set()); return; }
+        setOwners(new Set(data.map((r) => r.user_id)));
+      });
+    };
+    load();
+    window.addEventListener('focus', load);
+    const timer = window.setInterval(load, 60_000);
+    return () => { live = false; window.removeEventListener('focus', load); window.clearInterval(timer); };
   }, [meId]);
   return owners;
 }

@@ -1,9 +1,10 @@
 import { CSSProperties, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Channel, Friendship, Member, Message, Profile, Role, Space, Status, brand, errText, getPrefs, supabase } from './lib';
+import { Channel, Friendship, Member, Message, Profile, Role, Space, Status, brand, effectiveProfile, errText, getPrefs, supabase } from './lib';
 import { getTheme, normalize, setTheme, useTheme } from './theme';
 import Friends from './Friends';
 import Pane, { Person } from './Pane';
 import ProfileCard from './ProfileCard';
+import { useAltOwners } from './altProfile';
 import UserSettings from './Settings';
 import SpaceSettings from './SpaceSettings';
 import { Avatar, AvatarImg, Dot, Modal, NameText, Tabs } from './ui';
@@ -20,15 +21,15 @@ const STATUS_KEY = 'nova.status';
 export default function Shell({ userId }: { userId: string }) {
   const theme = useTheme();
   const [me, setMe] = useState<Profile>();
-  const [dms, setDms] = useState<Dm[]>([]);
+  const [rawDms, setDms] = useState<Dm[]>([]);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [myRoles, setMyRoles] = useState<MyRole[]>([]);
-  const [members, setMembers] = useState<Member[]>([]);
+  const [rawMembers, setMembers] = useState<Member[]>([]);
   const [memberRoles, setMemberRoles] = useState<Map<string, string[]>>(new Map());
-  const [friends, setFriends] = useState<Friendship[]>([]);
-  const [blockedProfiles, setBlockedProfiles] = useState<Profile[]>([]);
+  const [rawFriends, setFriends] = useState<Friendship[]>([]);
+  const [rawBlockedProfiles, setBlockedProfiles] = useState<Profile[]>([]);
   const [presence, setPresence] = useState<Map<string, Status>>(new Map());
   const [status, setStatus] = useState<Status>(() => (localStorage.getItem(STATUS_KEY) as Status) || 'online');
   const [space, setSpace] = useState<string | null>(null);
@@ -41,6 +42,15 @@ export default function Shell({ userId }: { userId: string }) {
   const [card, setCard] = useState<{ p: Profile; nickname?: string | null | undefined } | null>(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
+
+  // ───────── Zweitprofil: hier einmal anwenden, alles darunter nutzt die fertigen Daten ─────────
+  const altOwners = useAltOwners(userId);
+  const resolve = useCallback((p: Profile) => effectiveProfile(p, !!altOwners?.has(p.id)), [altOwners]);
+  const dms = useMemo(() => rawDms.map((d) => ({ ...d, peer: resolve(d.peer) })), [rawDms, resolve]);
+  const friends = useMemo(() => rawFriends.map((f) => ({ ...f, a: resolve(f.a), b: resolve(f.b) })), [rawFriends, resolve]);
+  const blockedProfiles = useMemo(() => rawBlockedProfiles.map(resolve), [rawBlockedProfiles, resolve]);
+  // Space-Spitznamen gehören zum Hauptprofil und werden beim Zweitprofil ausgeblendet.
+  const members = useMemo(() => rawMembers.map((m) => ({ ...m, profile: resolve(m.profile), nickname: altOwners?.has(m.user_id) ? null : m.nickname })), [rawMembers, resolve, altOwners]);
 
   // ───────── data loading ─────────
   const loadMe = useCallback(async () => {
@@ -120,7 +130,7 @@ export default function Shell({ userId }: { userId: string }) {
   }, [userId]);
 
   useEffect(() => initSounds(), []);
-  const calls = useCalls(userId, { dms, status, blocked });
+  const calls = useCalls(userId, { dms, status, blocked, resolve });
   const activeId = target && target.t !== 'friends' ? target.id : null;
   const clearActive = useCallback(() => { if (activeId) setUnread((u) => (u[activeId] ? { ...u, [activeId]: 0 } : u)); }, [activeId]);
   useEffect(() => { clearActive(); window.addEventListener('focus', clearActive); return () => window.removeEventListener('focus', clearActive); }, [clearActive]);
@@ -216,7 +226,7 @@ export default function Shell({ userId }: { userId: string }) {
     return map;
   }, [target, dms, members, me, roleColor]);
 
-  if (!me) return <p className="center">{error || 'Loading…'}</p>;
+  if (!me || !altOwners) return <p className="center">{error || 'Loading…'}</p>;
   const channel = target?.t === 'channel' ? channels.find((c) => c.id === target.id) : undefined;
   const dm = target?.t === 'dm' ? dms.find((d) => d.id === target.id) : undefined;
   const style = sp?.accent ? ({ '--accent': sp.accent } as CSSProperties) : undefined;
@@ -293,7 +303,7 @@ export default function Shell({ userId }: { userId: string }) {
       <CallPanel c={calls} />
       {error && <p role="alert" className="toast" onClick={() => setError('')}>{error}</p>}
       {card && (() => {
-        const shown = card.p.id === userId ? me : card.p;
+        const shown = card.p.id === userId ? me : resolve(card.p);
         const rids = space && members.some((m) => m.user_id === shown.id) ? memberRoles.get(shown.id) ?? [] : [];
         return <ProfileCard p={shown} me={me} status={statusOf(shown.id)} nickname={card.nickname} roles={roles.filter((r) => rids.includes(r.id)).sort((a, b) => b.position - a.position)}
           friendship={friends.find((f) => f.a.id === shown.id || f.b.id === shown.id)} blocked={blocked.has(shown.id)}
