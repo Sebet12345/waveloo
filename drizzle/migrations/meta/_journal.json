@@ -22,6 +22,20 @@
       "when": 1797094816762,
       "tag": "0002_nova_signup_username_fallback",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797151005722,
+      "tag": "0003_calls",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797151049167,
+      "tag": "0004_calls_policy_speed",
+      "breakpoints": true
     }
   ]
 }

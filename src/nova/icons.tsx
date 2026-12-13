@@ -19,6 +19,12 @@ export const IconMenu = (p: I) => <Svg {...p}><path d="M4 6h16M4 12h16M4 18h16" 
 export const IconRotate = (p: I) => <Svg {...p}><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6" /></Svg>;
 export const IconCamera = (p: I) => <Svg {...p}><path d="M4 7h4l1.5-2h5L16 7h4v12H4z" /><circle cx="12" cy="13" r="3.5" /></Svg>;
 export const IconHash = (p: I) => <Svg {...p}><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16" /></Svg>;
+export const IconPhone = (p: I) => <Svg {...p}><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4z" /></Svg>;
+export const IconPhoneOff = (p: I) => <Svg {...p}><path d="M3 14.5c5.5-5 12.500-5 18 0l-2 2.500-3.500-1.500v-2.500a10 10 0 0 0-7 0v2.500L5 17z" /></Svg>;
+export const IconMic = (p: I) => <Svg {...p}><rect x="9" y="3.5" width="6" height="10.5" rx="3" /><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500" /></Svg>;
+export const IconMicOff = (p: I) => <Svg {...p}><rect x="9" y="3.5" width="6" height="10.5" rx="3" /><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500M4 4l16 16" /></Svg>;
+export const IconMinimize = (p: I) => <Svg {...p}><path d="M6 9l6 6 6-6" /></Svg>;
+export const IconExpand = (p: I) => <Svg {...p}><path d="M6 15l6-6 6 6" /></Svg>;
 
 const BADGE_PATHS: Record<string, string> = {
   star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z',

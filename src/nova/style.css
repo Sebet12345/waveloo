@@ -423,3 +423,19 @@ html{-webkit-text-size-adjust:100%}button,.tile,.item,.member{touch-action:manip
 .fr-wingsbat::before{left:-62%;right:-62%;top:6%;height:68%;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 70'%3E%3Cpath d='M98 40 C76 4 34 2 2 20 C14 22 18 30 16 38 C26 36 32 42 32 50 C44 44 52 48 56 58 C66 48 80 48 98 50Z'/%3E%3Cpath transform='translate(200 0) scale(-1 1)' d='M98 40 C76 4 34 2 2 20 C14 22 18 30 16 38 C26 36 32 42 32 50 C44 44 52 48 56 58 C66 48 80 48 98 50Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 70'%3E%3Cpath d='M98 40 C76 4 34 2 2 20 C14 22 18 30 16 38 C26 36 32 42 32 50 C44 44 52 48 56 58 C66 48 80 48 98 50Z'/%3E%3Cpath transform='translate(200 0) scale(-1 1)' d='M98 40 C76 4 34 2 2 20 C14 22 18 30 16 38 C26 36 32 42 32 50 C44 44 52 48 56 58 C66 48 80 48 98 50Z'/%3E%3C/svg%3E");border-radius:0;animation:nflap .9s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){[class*=" fr-"]::before,[class*=" fr-"]::after,[class*="bfx-"],[class*="bfx-"]::before,[class*="bfx-"]::after,.cs-spin,.cs-pulse,.cs-shine,.cs-fire,.cs-frost,.cs-cyber,.cs-shine::after{animation:none!important}}
 .auth-logo{width:88px;height:88px;margin:0 auto;border-radius:22px;display:block}
+
+/* ───────── voice calls ───────── */
+.call-card{position:fixed;right:16px;bottom:16px;z-index:50;width:min(280px,calc(100vw - 32px));display:grid;justify-items:center;gap:10px;padding:18px 16px 16px;background:var(--side);border:1px solid var(--line);border-radius:calc(var(--radius) * 1.5);box-shadow:0 18px 60px #0009;animation:npop .22s cubic-bezier(.2,.9,.3,1.15) both}
+.call-card.ringing{border-color:var(--accent)}
+.call-who{display:grid;justify-items:center;min-width:0;text-align:center}.call-who b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.call-who small{color:var(--muted);font-variant-numeric:tabular-nums}
+.call-hint{color:var(--muted);text-align:center}
+.call-actions{display:flex;gap:14px}
+.call-btn{display:inline-grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.call-btn:hover{filter:brightness(1.15)}.call-btn.on{background:var(--text);color:var(--bg)}
+.call-btn.accept{background:#2fbf71;border-color:transparent;color:#fff}.call-btn.end{background:#e5484d;border-color:transparent;color:#fff}
+.call-min{position:absolute;top:6px;right:6px}
+.call-mic{display:grid;gap:4px;width:100%;color:var(--muted);font-size:12px}.call-mic select{width:100%}
+.call-card.small{grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:stretch;padding:8px 10px;gap:8px}
+.call-card.small .call-btn{width:36px;height:36px}
+.call-pill{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;cursor:pointer;text-align:left}.call-pill .call-who{justify-items:start;text-align:left}
+.call-note{position:fixed;right:16px;bottom:16px;z-index:50;max-width:min(320px,calc(100vw - 32px));margin:0;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}

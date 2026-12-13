@@ -1,5 +1,6 @@
 import { getPrefs, type Status } from './lib';
 import messageAsset from './assets/wavelo-message.mp3.asset.json';
+import ringtoneAsset from './assets/wavelo-ringtone-loop.wav.asset.json';
 
 // All app sounds live here. Rules first (pure, tested), playback below.
 export const SOUND_GAP_MS = 2000;
@@ -18,8 +19,7 @@ export function createThrottle(gapMs = SOUND_GAP_MS) {
 
 type Ctor = typeof AudioContext;
 let ctx: AudioContext | null = null;
-let buffer: AudioBuffer | null = null;
-let loading: Promise<AudioBuffer | null> | null = null;
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
 const allow = createThrottle();
 
 function getCtx(): AudioContext | null {
@@ -29,22 +29,65 @@ function getCtx(): AudioContext | null {
   ctx = new C();
   return ctx;
 }
-function loadBuffer(c: AudioContext): Promise<AudioBuffer | null> {
-  if (buffer) return Promise.resolve(buffer);
-  loading ??= fetch(messageAsset.url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
-    .then((b) => c.decodeAudioData(b)).then((b) => (buffer = b)).catch(() => { loading = null; return null; });
-  return loading;
+/** The one AudioContext every app sound and the call relay share. */
+export const audioCtx = getCtx;
+function loadBuffer(c: AudioContext, url: string = messageAsset.url): Promise<AudioBuffer | null> {
+  let p = buffers.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then((b) => c.decodeAudioData(b)).catch(() => { buffers.delete(url); return null; });
+    buffers.set(url, p);
+  }
+  return p;
 }
-// Fallback when the sound file can't be loaded: a short two-note chime.
-function chime(c: AudioContext, out: AudioNode) {
+// Short sine notes: the fallback when a sound file can't be loaded, and the call tones.
+function notes(c: AudioContext, out: AudioNode, list: [number, number, number][]) {
   const t = c.currentTime;
-  [[660, 0], [880, 0.09]].forEach(([freq, at]) => {
+  list.forEach(([freq, at, len]) => {
     const o = c.createOscillator(); const g = c.createGain();
-    o.type = 'sine'; o.frequency.value = freq ?? 660;
-    const s = t + (at ?? 0);
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.5, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.28);
-    o.connect(g).connect(out); o.start(s); o.stop(s + 0.3);
+    o.type = 'sine'; o.frequency.value = freq;
+    const s = t + at;
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.5, s + 0.015);
+    g.gain.setValueAtTime(0.5, s + Math.max(0.02, len - 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+    o.connect(g).connect(out); o.start(s); o.stop(s + len + 0.02);
   });
+}
+const chime = (c: AudioContext, out: AudioNode) => notes(c, out, [[660, 0, 0.28], [880, 0.09, 0.28]]);
+const level = (scale = 1) => Math.min(1, Math.max(0, getPrefs().volume)) * scale;
+
+/** An incoming call rings unless the user is on "Do not disturb" or has turned the volume to zero. */
+export function wantsRingtone(e: { status: Status; volume: number }): boolean {
+  return e.status !== 'dnd' && e.volume > 0;
+}
+/** Loops the ringtone for an incoming call until the returned function is called. */
+export function startRingtone(): () => void {
+  const c = getCtx(); if (!c) return () => {};
+  let stopped = false; let src: AudioBufferSourceNode | null = null; let timer = 0;
+  const gain = c.createGain(); gain.gain.value = level(); gain.connect(c.destination);
+  if (c.state === 'suspended') void c.resume();
+  void loadBuffer(c, ringtoneAsset.url).then((b) => {
+    if (stopped) return;
+    if (b) { src = c.createBufferSource(); src.buffer = b; src.loop = true; src.connect(gain); src.start(); }
+    else { chime(c, gain); timer = window.setInterval(() => chime(c, gain), 1500); }
+  });
+  return () => { stopped = true; try { src?.stop(); } catch { /* not started */ } window.clearInterval(timer); gain.disconnect(); };
+}
+/** The quiet "it's ringing on the other side" tone for an outgoing call. */
+export function startRingback(): () => void {
+  const c = getCtx(); if (!c) return () => {};
+  const gain = c.createGain(); gain.gain.value = level(0.35); gain.connect(c.destination);
+  if (c.state === 'suspended') void c.resume();
+  const ring = () => notes(c, gain, [[425, 0, 1]]);
+  ring();
+  const timer = window.setInterval(ring, 4000);
+  return () => { window.clearInterval(timer); gain.disconnect(); };
+}
+/** Two short notes when a call connects (rising) or ends (falling). */
+export function playCallBlip(kind: 'connect' | 'end') {
+  const c = getCtx(); if (!c || level() === 0) return;
+  const gain = c.createGain(); gain.gain.value = level(0.6); gain.connect(c.destination);
+  notes(c, gain, kind === 'connect' ? [[523, 0, 0.16], [784, 0.12, 0.2]] : [[523, 0, 0.16], [392, 0.12, 0.22]]);
+  window.setTimeout(() => gain.disconnect(), 800);
 }
 
 /** Browsers block audio until the first click or key press; this unlocks it then. Returns a cleanup. */
