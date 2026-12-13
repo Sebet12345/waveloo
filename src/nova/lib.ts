@@ -12,12 +12,13 @@ export type Profile = {
   alt_banner_color?: string | null; alt_bio?: string | null; alt_pronouns?: string | null;
 };
 
-// Zweitprofil: leere alt_-Felder fallen auf das Hauptprofil zurück.
+// Zweitprofil: Der Name fällt auf @username zurück, nie auf den Haupt-Anzeigenamen.
+// Andere leere alt_-Felder zeigen weiterhin das Hauptprofil.
 export function effectiveProfile(p: Profile, useAlt: boolean): Profile {
   if (!useAlt) return p;
   return {
     ...p,
-    display_name: p.alt_display_name || p.display_name,
+    display_name: p.alt_display_name?.trim() || `@${p.username}`,
     avatar_path: p.alt_avatar_path || p.avatar_path,
     banner_path: p.alt_banner_path || p.banner_path,
     banner_color: p.alt_banner_color || p.banner_color,

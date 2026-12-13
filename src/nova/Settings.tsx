@@ -5,6 +5,7 @@ import { Theme, defaultTheme, exportTheme, importTheme, presets, setTheme, useTh
 import { Avatar, ColorPicker, Modal, NameText, Tabs } from './ui';
 import AvatarCropper from './AvatarCropper';
 import { BadgeIcon } from './icons';
+import { AltViewerList } from './altProfile';
 import { playMessageSound } from './sounds';
 
 const COLORS: [keyof Theme, string][] = [['accent', 'Accent'], ['bg', 'Background'], ['side', 'Sidebar'], ['panel', 'Panels'], ['line', 'Borders'], ['text', 'Text'], ['muted', 'Muted text']];
@@ -169,9 +170,9 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
         <div className="split">
           <div className="stack">
             <Tabs tabs={['Hauptprofil', 'Zweitprofil']} value={profileTab} onChange={(x) => { setProfileTab(x); setNote(''); }} />
-            {isAlt ? (
+            {isAlt ? (<>
               <form className="stack" onSubmit={saveAlt}>
-                <small>Empty fields show your main profile.</small>
+                <small>Without a name here, your @username is shown. Other empty fields show your main profile.</small>
                 <label>Display name<input maxLength={32} value={a.alt_display_name} onChange={(e) => setA({ ...a, alt_display_name: e.target.value })} /></label>
                 <label>Pronouns<input maxLength={24} placeholder="optional" value={a.alt_pronouns} onChange={(e) => setA({ ...a, alt_pronouns: e.target.value })} /></label>
                 <label>About me<textarea rows={3} maxLength={300} value={a.alt_bio} onChange={(e) => setA({ ...a, alt_bio: e.target.value })} /></label>
@@ -184,7 +185,8 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
                 </div>
                 <button className="primary">Save profile</button>
               </form>
-            ) : (<>
+              <AltViewerList meId={me.id} />
+            </>) : (<>
             <form className="stack" onSubmit={saveProfile}>
               <label>Display name<input maxLength={32} value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} /></label>
               <label>Pronouns<input maxLength={24} placeholder="optional" value={f.pronouns} onChange={(e) => setF({ ...f, pronouns: e.target.value })} /></label>

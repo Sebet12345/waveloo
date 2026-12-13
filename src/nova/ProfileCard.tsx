@@ -45,7 +45,7 @@ export default function ProfileCard({ p, me, status, nickname, roles, friendship
   const shown = effectiveProfile(p, !self && altOwners.has(p.id));
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <CardBody p={shown} status={status} nickname={nickname} roles={roles}>
+      <CardBody p={shown} status={status} nickname={shown === p ? nickname : null} roles={roles}>
         <div className="row-btns pc-actions">
           {self ? <button className="primary" onClick={onEdit}>Edit profile</button> : <>
             {!blocked && <button className="primary" onClick={() => { onMessage(p.id); onClose(); }}>Message</button>}
