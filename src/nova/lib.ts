@@ -8,7 +8,25 @@ export type Profile = {
   avatar_path: string | null; bio: string | null; custom_status: string | null; banner_color: string | null; theme: unknown;
   banner_path: string | null; avatar_frame: string; frame_color: string | null; card_style: string; pronouns: string | null; name_font: string;
   name_effect: string; name_color: string | null; name_color2: string | null; banner_color2: string | null; badges: string[]; banner_fx?: string | null;
+  alt_display_name?: string | null; alt_avatar_path?: string | null; alt_banner_path?: string | null;
+  alt_banner_color?: string | null; alt_bio?: string | null; alt_pronouns?: string | null;
 };
+
+// Zweitprofil: leere alt_-Felder fallen auf das Hauptprofil zurück.
+export function effectiveProfile(p: Profile, useAlt: boolean): Profile {
+  if (!useAlt) return p;
+  return {
+    ...p,
+    display_name: p.alt_display_name || p.display_name,
+    avatar_path: p.alt_avatar_path || p.avatar_path,
+    banner_path: p.alt_banner_path || p.banner_path,
+    banner_color: p.alt_banner_color || p.banner_color,
+    banner_color2: p.alt_banner_color ? null : p.banner_color2,
+    bio: p.alt_bio || p.bio,
+    pronouns: p.alt_pronouns || p.pronouns,
+  };
+}
+
 export type Attachment = { path: string; name: string; size: number; type: string };
 export type Message = {
   id: number; sender_id: string; body: string; created_at: string; edited_at: string | null;

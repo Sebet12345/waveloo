@@ -1,5 +1,6 @@
 import { CSSProperties, ReactNode, useState } from 'react';
-import { BADGES, Friendship, Profile, Role, Status, useAvatarUrl, errText, supabase } from './lib';
+import { BADGES, Friendship, Profile, Role, Status, useAvatarUrl, effectiveProfile, errText, supabase } from './lib';
+import { ShowAltToggle, useAltOwners } from './altProfile';
 import { Avatar, Dot, NameText } from './ui';
 import { BadgeIcon, IconChat } from './icons';
 
@@ -33,14 +34,18 @@ type Props = {
 export default function ProfileCard({ p, me, status, nickname, roles, friendship, blocked, onMessage, onEdit, onChanged, onClose }: Props) {
   const [note, setNote] = useState('');
   const self = p.id === me.id;
+  const altOwners = useAltOwners(me.id);
   async function act(fn: () => PromiseLike<{ error: { message: string } | null }>) {
     setNote('');
     try { const { error } = await fn(); if (error) throw error; onChanged(); } catch (e) { setNote(errText(e)); }
   }
   const incoming = friendship?.status === 'pending' && friendship.requested_by !== me.id;
+  // Erst anzeigen, wenn klar ist, welches Profil gilt (sonst blitzt das Hauptprofil auf).
+  if (!altOwners) return null;
+  const shown = effectiveProfile(p, !self && altOwners.has(p.id));
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <CardBody p={p} status={status} nickname={nickname} roles={roles}>
+      <CardBody p={shown} status={status} nickname={nickname} roles={roles}>
         <div className="row-btns pc-actions">
           {self ? <button className="primary" onClick={onEdit}>Edit profile</button> : <>
             {!blocked && <button className="primary" onClick={() => { onMessage(p.id); onClose(); }}>Message</button>}
@@ -48,10 +53,11 @@ export default function ProfileCard({ p, me, status, nickname, roles, friendship
             {incoming && <button onClick={() => act(() => supabase.rpc('friend_request', { other: p.id }))}>Accept request</button>}
             {friendship && !incoming && <button onClick={() => act(() => supabase.rpc('remove_friend', { other: p.id }))}>{friendship.status === 'pending' ? 'Cancel request' : 'Remove friend'}</button>}
             {blocked ? <button onClick={() => act(() => supabase.from('blocks').delete().eq('blocked', p.id))}>Unblock</button>
-              : <button className="danger" onClick={() => window.confirm(`Block ${p.display_name}?`) && act(() => supabase.from('blocks').insert({ blocked: p.id }))}>Block</button>}
+              : <button className="danger" onClick={() => window.confirm(`Block ${shown.display_name}?`) && act(() => supabase.from('blocks').insert({ blocked: p.id }))}>Block</button>}
           </>}
           <button onClick={onClose}>Close</button>
         </div>
+        {!self && !blocked && <ShowAltToggle key={p.id} meId={me.id} viewerId={p.id} />}
         {note && <p role="alert">{note}</p>}
       </CardBody>
     </div>

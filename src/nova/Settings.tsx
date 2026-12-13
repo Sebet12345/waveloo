@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
-import { BADGES, BANNER_FX, CARD_STYLES, FRAMES, NAME_EFFECTS, NAME_FONTS, Profile, Status, errText, getPrefs, hexOk, setPrefs, supabase } from './lib';
+import { BADGES, BANNER_FX, CARD_STYLES, FRAMES, NAME_EFFECTS, NAME_FONTS, Profile, Status, effectiveProfile, errText, getPrefs, hexOk, setPrefs, supabase } from './lib';
 import { CardBody } from './ProfileCard';
 import { Theme, defaultTheme, exportTheme, importTheme, presets, setTheme, useTheme } from './theme';
 import { Avatar, ColorPicker, Modal, NameText, Tabs } from './ui';
@@ -60,6 +60,11 @@ function Appearance() {
 export default function UserSettings({ me, status, setStatus, onSaved, onClose, initialTab = 'Appearance' }: { me: Profile; status: Status; setStatus: (s: Status) => void; onSaved: () => void; onClose: () => void; initialTab?: string }) {
   const [tab, setTab] = useState(initialTab);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [profileTab, setProfileTab] = useState('Hauptprofil');
+  const isAlt = profileTab === 'Zweitprofil';
+  const avatarCol = isAlt ? 'alt_avatar_path' : 'avatar_path';
+  const bannerCol = isAlt ? 'alt_banner_path' : 'banner_path';
+  const [a, setA] = useState({ alt_display_name: me.alt_display_name ?? '', alt_pronouns: me.alt_pronouns ?? '', alt_bio: me.alt_bio ?? '', alt_banner_color: me.alt_banner_color ?? '' });
   const [f, setF] = useState({ display_name: me.display_name, bio: me.bio ?? '', custom_status: me.custom_status ?? '', banner_color: me.banner_color ?? '#7867FF',
     pronouns: me.pronouns ?? '', avatar_frame: me.avatar_frame ?? 'none', frame_color: me.frame_color ?? '#7867FF', card_style: me.card_style ?? 'none', name_font: me.name_font ?? 'default',
     name_effect: me.name_effect ?? 'none', name_color: me.name_color ?? '#7C6CFF', name_color2: me.name_color2 ?? '#FF4D8D', banner_color2: me.banner_color2 ?? '', badges: me.badges ?? [], banner_fx: me.banner_fx ?? 'none' });
@@ -82,6 +87,16 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       name_effect: f.name_effect, name_color: f.name_color, name_color2: f.name_color2, banner_color2: f.banner_color2 || null, badges: f.badges, banner_fx: f.banner_fx }).eq('id', me.id);
     if (error) throw error;
   }, 'Saved.'); };
+  const saveAlt = (e: FormEvent) => { e.preventDefault(); run(async () => {
+    const { error } = await supabase.from('profiles').update({ alt_display_name: a.alt_display_name.trim().slice(0, 32) || null, alt_pronouns: a.alt_pronouns.trim() || null,
+      alt_bio: a.alt_bio.trim() || null, alt_banner_color: hexOk(a.alt_banner_color) ? a.alt_banner_color : null }).eq('id', me.id);
+    if (error) throw error;
+  }, 'Saved.'); };
+  const clearAvatar = () => run(async () => {
+    const { error } = await supabase.from('profiles').update({ alt_avatar_path: null }).eq('id', me.id);
+    if (error) throw error;
+    if (me.alt_avatar_path) await supabase.storage.from('avatars').remove([me.alt_avatar_path]);
+  }, 'Avatar removed.');
   const avatar = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
     if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return setNote('Use a PNG, JPEG, WebP or GIF image.');
@@ -90,9 +105,10 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       const path = `${me.id}/${Date.now()}.gif`;
       const up = await supabase.storage.from('avatars').upload(path, file, { contentType: 'image/gif' });
       if (up.error) throw up.error;
-      const { error } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', me.id);
+      const { error } = await supabase.from('profiles').update({ [avatarCol]: path }).eq('id', me.id);
       if (error) throw error;
-      if (me.avatar_path) await supabase.storage.from('avatars').remove([me.avatar_path]);
+      const old = me[avatarCol];
+      if (old) await supabase.storage.from('avatars').remove([old]);
     }, 'Animated avatar updated.');
     setAvatarFile(file);
   };
@@ -102,9 +118,10 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       const path = `${me.id}/${Date.now()}.webp`;
       const up = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/webp' });
       if (up.error) throw up.error;
-      const { error } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', me.id);
+      const { error } = await supabase.from('profiles').update({ [avatarCol]: path }).eq('id', me.id);
       if (error) throw error;
-      if (me.avatar_path) await supabase.storage.from('avatars').remove([me.avatar_path]);
+      const old = me[avatarCol];
+      if (old) await supabase.storage.from('avatars').remove([old]);
       setAvatarFile(null); setNote('Profile picture updated.'); onSaved();
     } catch (e) { setNote(errText(e)); throw e; }
   }
@@ -114,18 +131,21 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
     const path = `${me.id}/banner-${Date.now()}.${file.type.split('/')[1]}`;
     const up = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type });
     if (up.error) throw up.error;
-    const { error } = await supabase.from('profiles').update({ banner_path: path }).eq('id', me.id);
+    const { error } = await supabase.from('profiles').update({ [bannerCol]: path }).eq('id', me.id);
     if (error) throw error;
-    if (me.banner_path) await supabase.storage.from('avatars').remove([me.banner_path]);
+    const old = me[bannerCol];
+    if (old) await supabase.storage.from('avatars').remove([old]);
   }, 'Banner updated.'); };
   const clearBanner = () => run(async () => {
-    const { error } = await supabase.from('profiles').update({ banner_path: null }).eq('id', me.id);
+    const { error } = await supabase.from('profiles').update({ [bannerCol]: null }).eq('id', me.id);
     if (error) throw error;
-    if (me.banner_path) await supabase.storage.from('avatars').remove([me.banner_path]);
+    const old = me[bannerCol];
+    if (old) await supabase.storage.from('avatars').remove([old]);
   }, 'Banner removed.');
   const draft: Profile = { ...me, display_name: f.display_name || me.display_name, bio: f.bio || null, custom_status: f.custom_status || null, banner_color: f.banner_color,
     pronouns: f.pronouns || null, avatar_frame: f.avatar_frame, frame_color: hexOk(f.frame_color) ? f.frame_color : null, card_style: f.card_style, name_font: f.name_font,
     name_effect: f.name_effect, name_color: f.name_color, name_color2: f.name_color2, banner_color2: f.banner_color2 || null, badges: f.badges, banner_fx: f.banner_fx };
+  const altDraft = effectiveProfile({ ...draft, alt_display_name: a.alt_display_name, alt_pronouns: a.alt_pronouns, alt_bio: a.alt_bio, alt_banner_color: a.alt_banner_color }, true);
   const rename = (e: FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await supabase.from('profiles').update({ username: uname }).eq('id', me.id);
     if (error) throw new Error(error.code === '23505' ? 'That username is taken.' : error.message);
@@ -148,6 +168,23 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       {tab === 'Profile' && (
         <div className="split">
           <div className="stack">
+            <Tabs tabs={['Hauptprofil', 'Zweitprofil']} value={profileTab} onChange={(x) => { setProfileTab(x); setNote(''); }} />
+            {isAlt ? (
+              <form className="stack" onSubmit={saveAlt}>
+                <small>Empty fields show your main profile.</small>
+                <label>Display name<input maxLength={32} value={a.alt_display_name} onChange={(e) => setA({ ...a, alt_display_name: e.target.value })} /></label>
+                <label>Pronouns<input maxLength={24} placeholder="optional" value={a.alt_pronouns} onChange={(e) => setA({ ...a, alt_pronouns: e.target.value })} /></label>
+                <label>About me<textarea rows={3} maxLength={300} value={a.alt_bio} onChange={(e) => setA({ ...a, alt_bio: e.target.value })} /></label>
+                <ColorPicker label="Banner colour" value={a.alt_banner_color || f.banner_color} onChange={(v) => setA({ ...a, alt_banner_color: v })} />
+                <div className="row-btns">
+                  <label className="btn">Upload & edit avatar<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={avatar} /></label>
+                  <label className="btn">Upload banner<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={banner} /></label>
+                  {me.alt_avatar_path && <button type="button" onClick={clearAvatar}>Remove avatar</button>}
+                  {me.alt_banner_path && <button type="button" onClick={clearBanner}>Remove banner</button>}
+                </div>
+                <button className="primary">Save profile</button>
+              </form>
+            ) : (<>
             <form className="stack" onSubmit={saveProfile}>
               <label>Display name<input maxLength={32} value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} /></label>
               <label>Pronouns<input maxLength={24} placeholder="optional" value={f.pronouns} onChange={(e) => setF({ ...f, pronouns: e.target.value })} /></label>
@@ -191,8 +228,9 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
             </form>
             {locked ? <small>You can change your username again on {next.toLocaleDateString()}.</small>
               : <form className="stack" onSubmit={rename}><label>New username (@{me.username} now)<input pattern="\w{3,20}" required value={uname} onChange={(e) => setUname(e.target.value)} /></label><button>Change username</button></form>}
+            </>)}
           </div>
-          <div className="preview"><small>Preview</small><CardBody p={draft} status={status === 'invisible' ? undefined : status} /></div>
+          <div className="preview"><small>Preview</small><CardBody p={isAlt ? altDraft : draft} status={status === 'invisible' ? undefined : status} /></div>
         </div>
       )}
       {tab === 'Account' && (
