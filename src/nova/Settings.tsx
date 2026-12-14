@@ -7,6 +7,8 @@ import AvatarCropper from './AvatarCropper';
 import { BadgeIcon } from './icons';
 import { AltViewerList } from './altProfile';
 import { playMessageSound } from './sounds';
+import { PushButton } from './PushButton';
+import { unsubscribeFromPush } from './push';
 
 const COLORS: [keyof Theme, string][] = [['accent', 'Accent'], ['bg', 'Background'], ['side', 'Sidebar'], ['panel', 'Panels'], ['line', 'Borders'], ['text', 'Text'], ['muted', 'Muted text']];
 
@@ -241,11 +243,12 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       {tab === 'Account' && (
         <div className="stack">
           <form className="stack" onSubmit={changePw}><label>New password<input type="password" minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} /></label><button>Change password</button></form>
-          <button onClick={() => supabase.auth.signOut()}>Log out</button>
+          <button onClick={() => void unsubscribeFromPush().catch(() => undefined).then(() => supabase.auth.signOut())}>Log out</button>
         </div>
       )}
       {tab === 'Notifications' && (
         <div className="stack">
+          <PushButton userId={me.id} />
           <label className="check"><input type="checkbox" checked={prefs.notify} onChange={(e) => toggleNotify(e.target.checked)} />Desktop notifications for DMs and @mentions</label>
           <small>Only shown while Wavelo isn’t focused. “Do not disturb” silences them.</small>
           <h3>Sounds</h3>

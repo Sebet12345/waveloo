@@ -6,6 +6,7 @@ import { useTheme } from './theme';
 import { Avatar, EmojiPicker, Lightbox, NameText } from './ui';
 import { Emoji } from './emojis';
 import { IconClip, IconClose, IconEdit, IconReply, IconSmile, IconTrash } from './icons';
+import { notifyPush } from './push';
 
 export type Person = { profile: Profile; nickname?: string | null | undefined; color?: string | undefined };
 export type Scope = { kind: 'dm' | 'channel'; id: string };
@@ -161,6 +162,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
       const row = { ...(scope.kind === 'dm' ? { conversation_id: scope.id } : { channel_id: scope.id }), body, attachments: attachments as unknown as NonNullable<Json>, reply_to: reply?.id ?? null };
       const { data, error: err } = await supabase.from('messages').insert([row]).select().single();
       if (err) throw err;
+      if (scope.kind === 'dm') void notifyPush('dm', String(data.id));
       merge([data as Message]); stick.current = true;
       setDraft(''); setFiles([]); setReply(null);
     } catch (err) { setError(`Not sent: ${errText(err)}`); } finally { setBusy(false); }

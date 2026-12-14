@@ -3,6 +3,7 @@ import { Profile, Status, errText, getPrefs, setPrefs, supabase } from './lib';
 import { audioCtx, playCallBlip, startRingback, startRingtone, wantsRingtone } from './sounds';
 import { createPlayer, fromBase64, muLawDecode, muLawEncode, needsRelay, peakOf, stageOf, startCapture, toBase64, videoAllowed } from './callAudio';
 import { Avatar } from './ui';
+import { notifyPush } from './push';
 import { IconExpand, IconFullscreen, IconMic, IconMicOff, IconMinimize, IconPhone, IconPhoneOff, IconRotate, IconScreen, IconVideo, IconVideoOff } from './icons';
 
 // Voice calls in DMs. The calls table rings the other person; the two apps then talk over a live channel named
@@ -10,6 +11,7 @@ import { IconExpand, IconFullscreen, IconMic, IconMicOff, IconMinimize, IconPhon
 // allow it, and through that same channel ("Wavelo relay") when they don't, so a call never hangs on "Connecting".
 // Camera and screen sharing use two video lanes that are agreed when the call is set up, so switching them on later
 // needs no new negotiation. They only work on the direct connection: the relay carries voice only.
+
 type Row = { id: string; conversation_id: string; caller_id: string; callee_id: string; status: string; created_at: string };
 type Sig =
   | { t: 'ready' } | { t: 'bye' } | { t: 'relay'; on: boolean } | { t: 'ping' | 'media'; cam?: boolean; screen?: boolean }
@@ -228,6 +230,7 @@ export function useCalls(userId: string, props: Live) {
       void audioCtx()?.resume();
       const { data, error } = await supabase.from('calls').insert({ conversation_id: conversationId, callee_id: peer.id }).select().single();
       if (error || !data) { stream.getTracks().forEach((t) => t.stop()); return say(`Call not started: ${errText(error)}`); }
+      void notifyPush('call', data.id);
       const s = open(data as Row, 'out', peer, stream);
       s.wantCam = video;
       s.stopTone = startRingback();
@@ -326,7 +329,7 @@ export function useCalls(userId: string, props: Live) {
         if (wantsRingtone({ status: live.current.status, volume: getPrefs().volume })) n.stopTone = startRingtone();
         n.ringTimer = window.setTimeout(() => { if (S.current === n && !n.accepted) teardown(`Missed call from ${peer.display_name}.`); }, RING_MS + 5000);
         if (getPrefs().notify && live.current.status !== 'dnd' && !document.hasFocus() && 'Notification' in window && Notification.permission === 'granted')
-          new Notification('Incoming call', { body: `${peer.display_name} is calling you` });
+          try { new Notification('Incoming call', { body: `${peer.display_name} is calling you`, tag: 'incoming-call' }); } catch { /* mobil: Push übernimmt */ }
         return;
       }
       if (!s || row.id !== s.row.id) return;

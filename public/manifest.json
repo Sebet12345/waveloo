@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Wavelo",
+  "short_name": "Wavelo",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b0e14",
+  "background_color": "#0b0e14",
+  "icons": [
+    { "src": "/favicon.png", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

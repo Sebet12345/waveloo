@@ -124,7 +124,7 @@ export default function Shell({ userId }: { userId: string }) {
       if (wantsMessageSound({ own: false, dm: !!dm, mention, chatOpen: false, status: L.status, enabled: getPrefs().sound })) playMessageSound();
       if (!getPrefs().notify || L.status === 'dnd' || !(dm || mention) || document.hasFocus() || !('Notification' in window) || Notification.permission !== 'granted') return;
       const sender = dm?.peer.display_name ?? 'Someone';
-      new Notification(dm ? sender : `#${L.channels.find((c) => c.id === scope)?.name ?? 'channel'}`, { body: m.body.slice(0, 100) || 'Attachment' });
+      try { new Notification(dm ? sender : `#${L.channels.find((c) => c.id === scope)?.name ?? 'channel'}`, { body: m.body.slice(0, 100) || 'Attachment', tag: 'message' }); } catch { /* mobil: Push übernimmt */ }
     }).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [userId]);
