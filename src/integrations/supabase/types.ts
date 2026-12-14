@@ -451,8 +451,48 @@ export type Database = {
           },
         ]
       }
+      profile_overrides: {
+        Row: {
+          created_at: string
+          user_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+          viewer_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_overrides_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_overrides_viewer_id_fkey"
+            columns: ["viewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          alt_avatar_path: string | null
+          alt_banner_color: string | null
+          alt_banner_path: string | null
+          alt_bio: string | null
+          alt_display_name: string | null
+          alt_pronouns: string | null
           avatar_frame: string
           avatar_path: string | null
           badges: string[]
@@ -477,6 +517,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alt_avatar_path?: string | null
+          alt_banner_color?: string | null
+          alt_banner_path?: string | null
+          alt_bio?: string | null
+          alt_display_name?: string | null
+          alt_pronouns?: string | null
           avatar_frame?: string
           avatar_path?: string | null
           badges?: string[]
@@ -500,6 +546,12 @@ export type Database = {
           username_changed_at?: string | null
         }
         Update: {
+          alt_avatar_path?: string | null
+          alt_banner_color?: string | null
+          alt_banner_path?: string | null
+          alt_bio?: string | null
+          alt_display_name?: string | null
+          alt_pronouns?: string | null
           avatar_frame?: string
           avatar_path?: string | null
           badges?: string[]
