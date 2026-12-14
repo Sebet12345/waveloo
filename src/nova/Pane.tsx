@@ -38,6 +38,8 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   const [typing, setTyping] = useState<Record<string, { name: string; until: number }>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState<number | null>(null);
+  const press = useRef<{ timer: number; x: number; y: number; fired: boolean }>({ timer: 0, x: 0, y: 0, fired: false });
   const section = useRef<HTMLElement>(null);
   const stick = useRef(true);
   const anchor = useRef<number | null>(null);
@@ -99,6 +101,19 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
     }), 1500);
     return () => clearInterval(t);
   }, []);
+
+  // Aktionsleiste schließt bei Tipp/Klick daneben oder Escape
+  useEffect(() => {
+    if (menu === null) return;
+    const down = (e: PointerEvent) => { if (!(e.target as Element).closest('.tools')) setMenu(null); };
+    const key = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [menu]);
+
+  const cancelPress = () => window.clearTimeout(press.current.timer);
+  const skipMenu = (target: EventTarget) => !!(target as Element).closest('a, textarea, input, .tools, .pop');
 
   useLayoutEffect(() => {
     const el = section.current; if (!el) return;
@@ -220,7 +235,24 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
           return (
             <div key={m.id}>
               {sep && <div className="day"><span>{new Date(m.created_at).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>}
-              <article className={`msg${same ? ' same' : ''}${mine ? ' mine' : ''}`}>
+              <article className={`msg${same ? ' same' : ''}${mine ? ' mine' : ''}`}
+                onContextMenu={(e) => {
+                  if (skipMenu(e.target) || window.getSelection()?.toString()) return;
+                  e.preventDefault(); cancelPress(); setMenu(m.id);
+                }}
+                onTouchStart={(e) => {
+                  cancelPress(); press.current.fired = false;
+                  if (skipMenu(e.target)) return;
+                  const t = e.touches[0]!;
+                  press.current.x = t.clientX; press.current.y = t.clientY;
+                  press.current.timer = window.setTimeout(() => { press.current.fired = true; setMenu(m.id); navigator.vibrate?.(20); }, 450);
+                }}
+                onTouchMove={(e) => {
+                  const t = e.touches[0]!;
+                  if (Math.hypot(t.clientX - press.current.x, t.clientY - press.current.y) > 10) cancelPress();
+                }}
+                onTouchEnd={(e) => { cancelPress(); if (press.current.fired) { press.current.fired = false; e.preventDefault(); } }}
+                onTouchCancel={cancelPress}>
                 {m.reply_to && <div className="reply-ref"><IconReply size={14} /> {rp ? <><b>{nameOf(rp.sender_id)}</b> {rp.body.slice(0, 80) || 'Attachment'}</> : 'Original message not loaded'}</div>}
                 <div className="row">
                   {theme.showAvatars && (same ? <span className="av-gap" /> : <button className="plain" onClick={() => p && onProfile(p.profile, p.nickname)}><Avatar p={p?.profile} name={nameOf(m.sender_id)} size={36} /></button>)}
@@ -234,9 +266,10 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
                     {rx && <div className="rx">{[...rx].map(([emoji, users]) => (
                        <button key={emoji} className={users.includes(me.id) ? 'on' : ''} onClick={() => toggleReaction(m, emoji)}><Emoji code={emoji} size={18} /><span>{users.length}</span></button>))}</div>}
                   </div>
-                  <div className="tools">
+                  <div className={`tools${menu === m.id ? ' open' : ''}`} onClick={() => setMenu(null)}>
                     {canReact && <button title="React" aria-label="React" onClick={() => setPick(pick === m.id ? null : m.id)}><IconSmile /></button>}
                     {canSend && <button title="Reply" aria-label="Reply" onClick={() => setReply(m)}><IconReply /></button>}
+                    {m.body && <button title="Copy" aria-label="Copy" onClick={() => void navigator.clipboard.writeText(m.body)}>Copy</button>}
                     {mine && <button title="Edit" aria-label="Edit" onClick={() => setEdit({ id: m.id, text: m.body })}><IconEdit /></button>}
                     {(mine || canModerate) && <button title="Delete" aria-label="Delete" onClick={() => remove(m)}><IconTrash /></button>}
                   </div>
