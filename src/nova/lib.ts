@@ -101,14 +101,25 @@ export const setPrefs = (p: Prefs) => { try { localStorage.setItem(PREFS, JSON.s
 export const FRAMES: [string, string][] = [['none', 'None'], ['clean', 'Thin ring'], ['ring', 'Solid ring'], ['sketch', 'Sketch'], ['hex', 'Hexagon'], ['spikes', 'Spikes'], ['gear', 'Gear'], ['sparkle', 'Sparkles'],
   ['cat', 'Cat ears'], ['bunny', 'Bunny ears'], ['horns', 'Horns'], ['angel', 'Angel wings'], ['bat', 'Bat wings'], ['crown', 'Crown'], ['halo', 'Halo'], ['headset', 'Headset'],
   ['santa', 'Santa hat'], ['witch', 'Witch hat'], ['party', 'Party hat'], ['laurel', 'Laurel'], ['flowers', 'Flowers'], ['hearts', 'Hearts'], ['snow', 'Snowflakes'],
-  ['aura', 'Aura'], ['comet', 'Comet'], ['fireflies', 'Fireflies'], ['plasma', 'Plasma'], ['inferno', 'Inferno'], ['frost', 'Frost'], ['lightning', 'Lightning'], ['sakura', 'Sakura'], ['cosmos', 'Cosmos'], ['wingsangel', 'Angel wings (flap)'], ['wingsbat', 'Bat wings (flap)'], ['bubbles', 'Bubbles'], ['confetti', 'Confetti'], ['sonar', 'Sonar'], ['ember', 'Embers']];
+  ['aura', 'Aura'], ['comet', 'Comet'], ['fireflies', 'Fireflies'], ['plasma', 'Plasma'], ['inferno', 'Inferno'], ['frost', 'Frost'], ['lightning', 'Lightning'], ['sakura', 'Sakura'], ['cosmos', 'Cosmos'], ['wingsangel', 'Angel wings (flap)'], ['wingsbat', 'Bat wings (flap)'], ['bubbles', 'Bubbles'], ['confetti', 'Confetti'], ['sonar', 'Sonar'], ['ember', 'Embers'],
+  ['neonpulse', 'Neon pulse (animated)'], ['cyberpunk', 'Cyberpunk (animated)'], ['royal', 'Royal laurel + crown'], ['flamev2', 'Blazing flames (animated)'], ['diamond', 'Diamond (animated)'], ['pixel8', 'Pixel 8-bit (animated)']];
 export const CARD_STYLES: [string, string][] = [['none', 'Plain'], ['solid', 'Solid'], ['gradient', 'Gradient'], ['neon', 'Neon glow'], ['dashed', 'Dashed'], ['double', 'Double'], ['glass', 'Glass'], ['rainbow', 'Rainbow'], ['aurora', 'Aurora'],
   ['spin', 'Spinning border (animated)'], ['cyber', 'Cyber (animated)'], ['pulse', 'Pulse glow (animated)'], ['frost', 'Frost (animated)'], ['shine', 'Shine (animated)'], ['fire', 'Fire (animated)']];
-export const BANNER_FX: [string, string][] = [['none', 'None (plain colours)'], ['aurora', 'Aurora flow'], ['waves', 'Waves'], ['stars', 'Starfield'], ['rain', 'Rain'], ['grid', 'Cyber grid'], ['lava', 'Lava'], ['shimmer', 'Shimmer'], ['galaxy', 'Galaxy']];
+export const BANNER_FX: [string, string][] = [['none', 'None (plain colours)'], ['aurora', 'Aurora flow'], ['waves', 'Waves'], ['stars', 'Starfield'], ['rain', 'Rain'], ['grid', 'Cyber grid'], ['lava', 'Lava'], ['shimmer', 'Shimmer'], ['galaxy', 'Galaxy'], ['matrix', 'Matrix rain'], ['synthwave', 'Synthwave'], ['clouds', 'Drifting clouds']];
+// Ready-made banners: one click sets banner_color, banner_color2 and banner_fx (no DB change needed).
+export const BANNER_PRESETS: { id: string; label: string; color: string; color2: string; fx: string }[] = [
+  { id: 'sunset', label: 'Sunset', color: '#ff7e5f', color2: '#7b2ff7', fx: 'aurora' },
+  { id: 'ocean', label: 'Ocean', color: '#0f2027', color2: '#00c6ff', fx: 'waves' },
+  { id: 'night', label: 'Starry night', color: '#101a3d', color2: '#05060f', fx: 'stars' },
+  { id: 'retro', label: 'Retro 80s', color: '#14002e', color2: '#ff2e97', fx: 'synthwave' },
+  { id: 'hacker', label: 'Hacker', color: '#00140a', color2: '#00ff66', fx: 'matrix' },
+  { id: 'sky', label: 'Sky', color: '#4da3ff', color2: '#cfeeff', fx: 'clouds' },
+  { id: 'lava', label: 'Lava', color: '#3a0a00', color2: '#ff5a00', fx: 'lava' },
+];
 // Fonts for display names only. Lookalikes from Google Fonts: the real Minecraft / GTA fonts are not freely licensed.
 export const NAME_FONTS: [string, string][] = [['default', 'Default'], ['pixel', 'Pixel (Minecraft-style)'], ['blocky', 'Blocky pixel'], ['terminal', 'Terminal'], ['heavy', 'GTA-style'], ['comic', 'Comic'], ['marker', 'Marker'],
   ['script', 'Script'], ['hand', 'Handwriting'], ['horror', 'Horror'], ['future', 'Futuristic'], ['elegant', 'Elegant'], ['bubble', 'Bubble']];
-export const NAME_EFFECTS: [string, string][] = [['none', 'None'], ['gradient', 'Gradient'], ['shimmer', 'Shimmer'], ['glow', 'Glow']];
+export const NAME_EFFECTS: [string, string][] = [['none', 'None'], ['gradient', 'Gradient'], ['shimmer', 'Shimmer'], ['glow', 'Glow'], ['rainbow', 'Rainbow (animated)'], ['glitch', 'Glitch (animated)'], ['fire', 'Fire (animated)'], ['neon', 'Neon sign']];
 export const BADGES: [string, string][] = [['star', 'Star'], ['bolt', 'Bolt'], ['heart', 'Heart'], ['moon', 'Night owl'], ['flame', 'Flame']];
 export async function downloadFile(url: string, name: string) {
   try {
