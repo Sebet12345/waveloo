@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RELAY_AFTER_MS, fromBase64, muLawDecode, muLawEncode, needsRelay, toBase64 } from "@/nova/callAudio";
+import { RELAY_AFTER_MS, fromBase64, muLawDecode, muLawEncode, needsRelay, stageOf, toBase64, videoAllowed } from "@/nova/callAudio";
 import { wantsRingtone } from "@/nova/sounds";
 
 describe("call fallback", () => {
@@ -39,5 +39,20 @@ describe("ringtone", () => {
   it("stays silent on Do not disturb and at volume zero", () => {
     expect(wantsRingtone({ status: "dnd", volume: 0.6 })).toBe(false);
     expect(wantsRingtone({ status: "online", volume: 0 })).toBe(false);
+  });
+});
+
+describe("video and screen sharing", () => {
+  it("are only allowed on the direct connection, never on the relay", () => {
+    expect(videoAllowed("connected")).toBe(true);
+    for (const st of ["new", "connecting", "disconnected", "failed"]) expect(videoAllowed(st)).toBe(false);
+  });
+  it("puts the other person's screen in the big picture before their camera", () => {
+    expect(stageOf({ peerScreen: true, peerCam: true, screen: true })).toBe("peerScreen");
+    expect(stageOf({ peerScreen: false, peerCam: true, screen: true })).toBe("peerCam");
+  });
+  it("shows your own shared screen big only when the other person shows nothing", () => {
+    expect(stageOf({ peerScreen: false, peerCam: false, screen: true })).toBe("screen");
+    expect(stageOf({ peerScreen: false, peerCam: false, screen: false })).toBe(null);
   });
 });

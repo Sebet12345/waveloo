@@ -58,6 +58,9 @@ function Appearance() {
   );
 }
 
+type ImgCol = 'avatar_path' | 'alt_avatar_path' | 'banner_path' | 'alt_banner_path';
+const colPatch = (col: ImgCol, value: string | null): Partial<Record<ImgCol, string | null>> => ({ [col]: value });
+
 export default function UserSettings({ me, status, setStatus, onSaved, onClose, initialTab = 'Appearance' }: { me: Profile; status: Status; setStatus: (s: Status) => void; onSaved: () => void; onClose: () => void; initialTab?: string }) {
   const [tab, setTab] = useState(initialTab);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -106,7 +109,7 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       const path = `${me.id}/${Date.now()}.gif`;
       const up = await supabase.storage.from('avatars').upload(path, file, { contentType: 'image/gif' });
       if (up.error) throw up.error;
-      const { error } = await supabase.from('profiles').update({ [avatarCol]: path }).eq('id', me.id);
+      const { error } = await supabase.from('profiles').update(colPatch(avatarCol, path)).eq('id', me.id);
       if (error) throw error;
       const old = me[avatarCol];
       if (old) await supabase.storage.from('avatars').remove([old]);
@@ -119,7 +122,7 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
       const path = `${me.id}/${Date.now()}.webp`;
       const up = await supabase.storage.from('avatars').upload(path, blob, { contentType: 'image/webp' });
       if (up.error) throw up.error;
-      const { error } = await supabase.from('profiles').update({ [avatarCol]: path }).eq('id', me.id);
+      const { error } = await supabase.from('profiles').update(colPatch(avatarCol, path)).eq('id', me.id);
       if (error) throw error;
       const old = me[avatarCol];
       if (old) await supabase.storage.from('avatars').remove([old]);
@@ -132,13 +135,13 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
     const path = `${me.id}/banner-${Date.now()}.${file.type.split('/')[1]}`;
     const up = await supabase.storage.from('avatars').upload(path, file, { contentType: file.type });
     if (up.error) throw up.error;
-    const { error } = await supabase.from('profiles').update({ [bannerCol]: path }).eq('id', me.id);
+    const { error } = await supabase.from('profiles').update(colPatch(bannerCol, path)).eq('id', me.id);
     if (error) throw error;
     const old = me[bannerCol];
     if (old) await supabase.storage.from('avatars').remove([old]);
   }, 'Banner updated.'); };
   const clearBanner = () => run(async () => {
-    const { error } = await supabase.from('profiles').update({ [bannerCol]: null }).eq('id', me.id);
+    const { error } = await supabase.from('profiles').update(colPatch(bannerCol, null)).eq('id', me.id);
     if (error) throw error;
     const old = me[bannerCol];
     if (old) await supabase.storage.from('avatars').remove([old]);

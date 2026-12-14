@@ -23,6 +23,10 @@ export const IconPhone = (p: I) => <Svg {...p}><path d="M6.5 4h3l1.5 4-2 1.5a11 
 export const IconPhoneOff = (p: I) => <Svg {...p}><path d="M3 14.5c5.5-5 12.500-5 18 0l-2 2.500-3.500-1.500v-2.500a10 10 0 0 0-7 0v2.500L5 17z" /></Svg>;
 export const IconMic = (p: I) => <Svg {...p}><rect x="9" y="3.5" width="6" height="10.5" rx="3" /><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500" /></Svg>;
 export const IconMicOff = (p: I) => <Svg {...p}><rect x="9" y="3.5" width="6" height="10.5" rx="3" /><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500M4 4l16 16" /></Svg>;
+export const IconVideo = (p: I) => <Svg {...p}><rect x="3" y="6.5" width="12" height="11" rx="2" /><path d="M15 10.5l6-3v9l-6-3" /></Svg>;
+export const IconVideoOff = (p: I) => <Svg {...p}><rect x="3" y="6.5" width="12" height="11" rx="2" /><path d="M15 10.5l6-3v9l-6-3M4 4l16 16" /></Svg>;
+export const IconScreen = (p: I) => <Svg {...p}><rect x="3" y="4.5" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16.5V20M12 13V8M9.5 10.5L12 8l2.5 2.5" /></Svg>;
+export const IconFullscreen = (p: I) => <Svg {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Svg>;
 export const IconMinimize = (p: I) => <Svg {...p}><path d="M6 9l6 6 6-6" /></Svg>;
 export const IconExpand = (p: I) => <Svg {...p}><path d="M6 15l6-6 6 6" /></Svg>;
 

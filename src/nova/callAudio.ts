@@ -12,6 +12,16 @@ export function needsRelay(state: string, waitedMs: number): boolean {
   return waitedMs >= RELAY_AFTER_MS;
 }
 
+/** Camera and screen sharing only travel over the direct connection; the Wavelo relay carries voice only. */
+export function videoAllowed(state: string): boolean {
+  return state === 'connected';
+}
+
+/** What fills the big picture: the other person's screen first, then their camera, then your own shared screen. Your own camera never does. */
+export function stageOf(v: { peerScreen: boolean; peerCam: boolean; screen: boolean }): 'peerScreen' | 'peerCam' | 'screen' | null {
+  return v.peerScreen ? 'peerScreen' : v.peerCam ? 'peerCam' : v.screen ? 'screen' : null;
+}
+
 const BIAS = 0x84;
 const CLIP = 32635;
 export function muLawEncode(input: Float32Array): Uint8Array {

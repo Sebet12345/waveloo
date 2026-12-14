@@ -10,7 +10,7 @@ import SpaceSettings from './SpaceSettings';
 import { Avatar, AvatarImg, Dot, Modal, NameText, Tabs } from './ui';
 import logo from './assets/wavelo-logo.png.asset.json';
 import { initSounds, playMessageSound, wantsMessageSound } from './sounds';
-import { IconMenu, IconPhone, IconPlus, IconSettings, IconUsers } from './icons';
+import { IconMenu, IconPhone, IconPlus, IconSettings, IconUsers, IconVideo } from './icons';
 import { CallPanel, useCalls } from './calls';
 
 type Dm = { id: string; peer: Profile };
@@ -293,7 +293,8 @@ export default function Shell({ userId }: { userId: string }) {
       {target?.t === 'friends' && <Friends me={me} friends={friends} blockedProfiles={blockedProfiles} presence={presence} openDm={openDm} reload={loadSocial} onProfile={(p) => setCard({ p })} />}
       {dm && <Pane scope={{ kind: 'dm', id: dm.id }} me={me} title={dm.peer.display_name} topic={`@${dm.peer.username}${dm.peer.bio ? ` · ${dm.peer.bio}` : ''}`}
         people={people} blocked={blocked} canSend={!blocked.has(dm.peer.id)} canAttach canReact canModerate={false} onProfile={(p) => setCard({ p })}
-        extra={<button className="icon-btn" title="Start voice call" aria-label="Start voice call" disabled={!!calls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer)}><IconPhone /></button>} />}
+        extra={<><button className="icon-btn" title="Start voice call" aria-label="Start voice call" disabled={!!calls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer)}><IconPhone /></button>
+          <button className="icon-btn" title="Start video call" aria-label="Start video call" disabled={!!calls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer, true)}><IconVideo /></button></>} />}
       {channel && sp && <Pane scope={{ kind: 'channel', id: channel.id }} me={me} title={`# ${channel.name}`} topic={channel.topic} people={people} blocked={blocked}
         canSend={canHere('send_messages')} canAttach={canHere('attach_files')} canReact={canHere('add_reactions')} canModerate={canHere('manage_messages')} onProfile={(p, nickname) => setCard({ p, nickname })}
         extra={<button className="icon-btn" title="Members" aria-label="Toggle members" onClick={() => setShowMembers(!showMembers)}><IconUsers /></button>} />}
