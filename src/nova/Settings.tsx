@@ -83,7 +83,7 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
 
   async function run(fn: () => Promise<void>, ok: string) {
     setNote('');
-    try { await fn(); setNote(ok); onSaved(); } catch (e) { setNote(errText(e)); }
+    try { await fn(); setNote(ok); onSaved(); } catch (e) { setNote(`Not saved: ${errText(e)}`); }
   }
   const saveProfile = (e: FormEvent) => { e.preventDefault(); run(async () => {
     if (!f.display_name.trim()) throw new Error('Display name can’t be empty.');
@@ -216,8 +216,8 @@ export default function UserSettings({ me, status, setStatus, onSaved, onClose, 
                 <button type="button" key={k} className={f.badges.includes(k) ? 'on' : ''} onClick={() => setF({ ...f, badges: f.badges.includes(k) ? f.badges.filter((x) => x !== k) : f.badges.length < 4 ? [...f.badges, k] : f.badges })}>
                   <BadgeIcon k={k} size={16} />{l}</button>))}</div>
               <h3>Avatar frame</h3>
-              <div className="frames">{FRAMES.map(([k, label]) => (
-                <button type="button" key={k} className={f.avatar_frame === k ? 'on' : ''} onClick={() => setF({ ...f, avatar_frame: k })}>
+              <div className="frames">{FRAMES.map(({ id: k, label }) => (
+                <button type="button" key={k} title={label} className={f.avatar_frame === k ? 'on' : ''} onClick={() => setF({ ...f, avatar_frame: k })}>
                   <Avatar p={me} size={40} frame={{ style: k, color: hexOk(f.frame_color) ? f.frame_color : null }} /><small>{label}</small></button>))}</div>
               <ColorPicker label="Frame & card colour" value={hexOk(f.frame_color) ? f.frame_color : '#7867FF'} onChange={(v) => setF({ ...f, frame_color: v })} />
               <h3>Profile card</h3>

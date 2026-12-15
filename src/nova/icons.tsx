@@ -39,3 +39,4 @@ const BADGE_PATHS: Record<string, string> = {
   diamond: 'M12 3l7 8-7 10-7-10zM5 11h14',
 };
 export const BadgeIcon = ({ k, ...p }: I & { k: string }) => <Svg {...p}><path d={BADGE_PATHS[k] ?? BADGE_PATHS['star']} /></Svg>;
+export const IconGame = (p: I) => <Svg {...p}><rect x="2.5" y="7" width="19" height="10" rx="5" /><path d="M7.5 10.2v3.6M5.7 12h3.6M15.5 10.8v.4M18 13v.4" /></Svg>;

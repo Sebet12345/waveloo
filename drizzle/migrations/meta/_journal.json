@@ -36,6 +36,13 @@
       "when": 1797151049167,
       "tag": "0004_calls_policy_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797318587011,
+      "tag": "0005_open_profile_styles_and_games",
+      "breakpoints": true
     }
   ]
 }

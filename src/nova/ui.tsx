@@ -2,6 +2,7 @@ import { CSSProperties, ReactNode, useEffect, useState } from 'react';
 import { Profile, Status, downloadFile, hexOk, useAvatarUrl } from './lib';
 import { CUSTOM_EMOJI, Emoji, shortcode } from './emojis';
 import { IconClose } from './icons';
+import { frameById } from './frames';
 
 // Display name in the font the person picked (names only, not the rest of the UI).
 export function NameText({ name, font, p }: { name: string; font?: string | null | undefined; p?: Profile | null | undefined }) {
@@ -55,6 +56,8 @@ export function Avatar({ p, name, path, size = 36, color, frame }: { p?: Profile
   const f = frame ?? (p ? { style: p.avatar_frame, color: p.frame_color } : null);
   if (!f || !f.style || f.style === 'none') return img;
   const pad = Math.max(2, Math.round(size * 0.09));
+  const def = frameById(f.style);
+  if (def?.img) return <span className="frame fr-img" style={{ padding: pad }}>{img}<img className="frame-img" src={def.img} alt="" style={{ transform: `scale(${def.scale ?? 1.3})` }} /></span>;
   return <span className={`frame fr-${f.style}`} style={({ padding: pad, '--fc': f.color ?? undefined } as CSSProperties)}>{img}</span>;
 }
 

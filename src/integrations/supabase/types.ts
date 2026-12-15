@@ -271,6 +271,71 @@ export type Database = {
           },
         ]
       }
+      games: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          kind: string
+          player_a: string
+          player_b: string
+          state: NonNullable<Json>
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          player_a?: string
+          player_b: string
+          state: NonNullable<Json>
+          status?: string
+          turn: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          player_a?: string
+          player_b?: string
+          state?: NonNullable<Json>
+          status?: string
+          turn?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "games_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "games_player_a_fkey"
+            columns: ["player_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "games_player_b_fkey"
+            columns: ["player_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invites: {
         Row: {
           code: string
