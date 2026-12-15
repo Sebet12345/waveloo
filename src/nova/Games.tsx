@@ -70,7 +70,7 @@ function ChessBoard({ fen, last, white, canMove, onMove }: { fen: string; last: 
 export function GamesButton({ me, conversationId, peer, canStart }: { me: Profile; conversationId: string; peer: Profile; canStart: boolean }) {
   const { games, error, merge } = useGames(conversationId);
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<string>(GAME_KINDS[0][1]);
+  const [tab, setTab] = useState<string>('Tic Tac Toe');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const kind: GameKind = GAME_KINDS.find(([, l]) => l === tab)?.[0] ?? 'tictactoe';
@@ -84,14 +84,14 @@ export function GamesButton({ me, conversationId, peer, canStart }: { me: Profil
   }
   const start = () => run(async () => {
     const state: State = kind === 'chess' ? { fen: CHESS_START } : { board: TTT_EMPTY };
-    const { data, error: e } = await supabase.from('games').insert({ conversation_id: conversationId, kind, player_b: peer.id, turn: me.id, state: state as Json }).select().single();
+    const { data, error: e } = await supabase.from('games').insert({ conversation_id: conversationId, kind, player_b: peer.id, turn: me.id, state: state as NonNullable<Json> }).select().single();
     if (e) throw new Error(e.code === '23505' ? 'There is already a running game of this kind.' : e.message);
     merge(data);
     await supabase.from('messages').insert({ conversation_id: conversationId, body: `🎮 I started a game of ${gameLabel(kind)}. Tap the game button at the top of this chat to play!`, attachments: [], reply_to: null });
   });
   const save = (g: Game, patch: { state?: State; turn?: string; status?: string; winner?: string | null }) => run(async () => {
     const { state, ...rest } = patch;
-    const { data, error: e } = await supabase.from('games').update({ ...rest, ...(state ? { state: state as Json } : {}) }).eq('id', g.id).select().single();
+    const { data, error: e } = await supabase.from('games').update({ ...rest, ...(state ? { state: state as NonNullable<Json> } : {}) }).eq('id', g.id).select().single();
     if (e) throw e;
     merge(data);
   });
