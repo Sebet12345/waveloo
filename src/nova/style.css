@@ -570,10 +570,15 @@ html{-webkit-text-size-adjust:100%}button,.tile,.item,.member{touch-action:manip
 .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(300px,100%)}
 .ttt button{aspect-ratio:1;font-size:2.6em;font-weight:700;line-height:1;padding:0;display:grid;place-items:center}
 .ttt button.x{color:var(--accent)}.ttt button.o{color:#ff4d8d}.ttt button:disabled{opacity:1;cursor:default}
-.chess{display:grid;grid-template-columns:repeat(8,1fr);width:min(400px,100%);border:2px solid var(--line);border-radius:6px;overflow:hidden}
-.chess button{aspect-ratio:1;border:0;border-radius:0;padding:0;margin:0;width:auto;display:grid;place-items:center;font-size:clamp(20px,6.5vw,36px);line-height:1;position:relative;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',sans-serif}
-.chess button.l{background:#e9d8b8}.chess button.d{background:#a97b50}
-.chess button.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}.chess button.b{color:#15151a;text-shadow:0 0 2px #fff8}
-.chess button.last{box-shadow:inset 0 0 0 100px #f5e35a55}.chess button.sel{box-shadow:inset 0 0 0 100px color-mix(in srgb,var(--accent) 55%,transparent)}
-.chess button.tgt::after{content:'';position:absolute;width:28%;height:28%;border-radius:50%;background:#0006}
+.chess{display:grid;grid-template-columns:repeat(8,1fr);gap:0;width:min(440px,100%);border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #2b2f45,0 10px 30px #0007;margin:4px}
+.chess button{aspect-ratio:1;border:0!important;border-radius:0!important;padding:0!important;margin:0;width:auto;min-width:0;min-height:0;display:grid;place-items:center;position:relative;filter:none!important}
+.chess button.l{background:#eceef8}.chess button.d{background:#7f89c4}
+.chess button.last.l{background:#f3e98f}.chess button.last.d{background:#cdbf5c}
+.chess button.sel{background:color-mix(in srgb,var(--accent) 70%,#fff)!important}
+.chess button.tgt::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:#14162a55}
+.chess button.tgt:has(.piece)::after{width:86%;height:86%;background:none;border:4px solid #14162a55;box-sizing:border-box}
 .chess button:disabled{opacity:1;cursor:default}
+.chess .piece{width:88%;height:88%;display:block;pointer-events:none;filter:drop-shadow(0 1.5px 1px #0005)}
+.chess .pc-body{stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.chess .pc-line{fill:none;stroke-width:1.5;stroke-linecap:round}
+.chess .piece.w .pc-body{fill:#fdfdff;stroke:#23263a}.chess .piece.w .pc-line{stroke:#23263a}
+.chess .piece.b .pc-body{fill:#2b2e42;stroke:#0d0e18}.chess .piece.b .pc-line{stroke:#c9cdea}

@@ -3,13 +3,13 @@ import type { Database, Json } from '@/integrations/supabase/types';
 import { Profile, errText, supabase } from './lib';
 import { CHESS_START, GAME_KINDS, GameKind, TTT_EMPTY, chessCells, chessInCheck, chessMove, chessTargets, gameLabel, tttMove, tttResult } from './games';
 import { IconGame } from './icons';
+import { ChessPiece } from './chessPieces';
 import { Modal, Tabs } from './ui';
 
 // Mini games in DMs. One row in the games table per game; both players watch it live.
 type Game = Database['public']['Tables']['games']['Row'];
 type State = { board?: string; fen?: string; last?: string[] };
 const stateOf = (g: Game) => (g.state ?? {}) as State;
-const GLYPH: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const PIECE: Record<string, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
 
 function useGames(conversationId: string) {
@@ -61,7 +61,7 @@ function ChessBoard({ fen, last, white, canMove, onMove }: { fen: string; last: 
       const cls = [dark ? 'd' : 'l', piece?.color ?? '', sel === square ? 'sel' : '', targets.includes(square) ? 'tgt' : '', last.includes(square) ? 'last' : ''].filter(Boolean).join(' ');
       return (
         <button type="button" key={square} className={cls} disabled={!canMove} onClick={() => tap(square, piece?.color === mine)}
-          aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${PIECE[piece.type] ?? ''}` : ''}`}>{piece ? GLYPH[piece.type] : ''}</button>
+          aria-label={`${square}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${PIECE[piece.type] ?? ''}` : ''}`}>{piece && <ChessPiece type={piece.type} color={piece.color} />}</button>
       );
     })}</div>
   );
