@@ -31,7 +31,7 @@ export function effectiveProfile(p: Profile, useAlt: boolean): Profile {
 export type Attachment = { path: string; name: string; size: number; type: string };
 export type Message = {
   id: number; sender_id: string; body: string; created_at: string; edited_at: string | null;
-  conversation_id: string | null; channel_id: string | null; reply_to: number | null; attachments: Attachment[];
+  conversation_id: string | null; channel_id: string | null; group_id: string | null; reply_to: number | null; attachments: Attachment[];
 };
 export type Reaction = { message_id: number; user_id: string; emoji: string };
 export type Space = { id: string; name: string; description: string | null; icon_path: string | null; accent: string | null; owner_id: string; default_permissions: string[] };
