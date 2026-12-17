@@ -336,6 +336,113 @@ export type Database = {
           },
         ]
       }
+      group_calls: {
+        Row: {
+          alive_at: string
+          created_at: string
+          ended_at: string | null
+          group_id: string
+          id: string
+          started_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          alive_at?: string
+          created_at?: string
+          ended_at?: string | null
+          group_id: string
+          id?: string
+          started_by: string
+        }
+        Update: {
+          alive_at?: string
+          created_at?: string
+          ended_at?: string | null
+          group_id?: string
+          id?: string
+          started_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_calls_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_calls_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invites: {
         Row: {
           code: string
@@ -458,6 +565,7 @@ export type Database = {
           conversation_id: string | null
           created_at: string
           edited_at: string | null
+          group_id: string | null
           id: number
           reply_to: number | null
           sender_id: string
@@ -470,6 +578,7 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           edited_at?: string | null
+          group_id?: string | null
           id?: never
           reply_to?: number | null
           sender_id?: string
@@ -481,6 +590,7 @@ export type Database = {
           conversation_id?: string | null
           created_at?: string
           edited_at?: string | null
+          group_id?: string | null
           id?: never
           reply_to?: number | null
           sender_id?: string
@@ -498,6 +608,13 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
           {
@@ -794,29 +911,63 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_group_member: {
+        Args: { gid: string; uid: string }
+        Returns: undefined
+      }
       blocked_between: { Args: { a: string; b: string }; Returns: boolean }
       can_attach_scope: { Args: { scope: string }; Returns: boolean }
       can_manage_space_icon: { Args: { scope: string }; Returns: boolean }
       can_read_scope: { Args: { scope: string }; Returns: boolean }
+      create_group: {
+        Args: { group_name: string; member_ids: string[] }
+        Returns: string
+      }
       create_space: { Args: { space_name: string }; Returns: string }
+      end_group_call: { Args: { cid: string }; Returns: undefined }
       find_user_id: { Args: { name: string }; Returns: string }
       friend_request: { Args: { other: string }; Returns: string }
       has_perm: { Args: { perm: string; sid: string }; Returns: boolean }
+      is_friend: { Args: { a: string; b: string }; Returns: boolean }
       is_member: { Args: { sid: string }; Returns: boolean }
       join_space: { Args: { invite_code: string }; Returns: string }
       kick_member: {
         Args: { do_ban?: boolean; sid: string; uid: string; why?: string }
         Returns: undefined
       }
+      leave_group: { Args: { gid: string }; Returns: undefined }
       leave_space: { Args: { sid: string }; Returns: undefined }
       open_dm: { Args: { other: string }; Returns: string }
+      ping_group_call: { Args: { cid: string }; Returns: undefined }
       remove_friend: { Args: { other: string }; Returns: undefined }
+      remove_group_member: {
+        Args: { gid: string; uid: string }
+        Returns: undefined
+      }
       set_member_role: {
         Args: { on_off: boolean; rid: string; sid: string; uid: string }
         Returns: undefined
       }
+      start_group_call: {
+        Args: { gid: string }
+        Returns: {
+          alive_at: string
+          created_at: string
+          ended_at: string | null
+          group_id: string
+          id: string
+          started_by: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "group_calls"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       top_position: { Args: { sid: string; uid: string }; Returns: number }
       unban_member: { Args: { sid: string; uid: string }; Returns: undefined }
+      user_group_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       username_available: { Args: { name: string }; Returns: boolean }
     }
     Enums: {

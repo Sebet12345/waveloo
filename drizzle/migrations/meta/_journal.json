@@ -43,6 +43,13 @@
       "when": 1797318587011,
       "tag": "0005_open_profile_styles_and_games",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797489738391,
+      "tag": "0006_groups_and_group_calls",
+      "breakpoints": true
     }
   ]
 }
