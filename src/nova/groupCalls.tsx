@@ -40,7 +40,8 @@ export function useGroupCalls(me: Profile | undefined, props: Live) {
     try {
       const ctx = audioCtx(); if (!ctx) throw new Error('Audio is not supported on this device.');
       await ctx.resume();
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(getPrefs().mic ? { deviceId: { ideal: getPrefs().mic } } : {}) } });
+      const mic = getPrefs().mic;
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(mic ? { deviceId: { ideal: mic } } : {}) } });
       if (live.current.busy) throw new Error('Leave your other call first.');
       if (existing) row = existing;
       else {

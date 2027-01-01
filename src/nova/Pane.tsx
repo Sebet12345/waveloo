@@ -174,7 +174,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
         if (up.error) throw up.error;
         attachments.push({ path, name: f.name, size: f.size, type: f.type || 'application/octet-stream' });
       }
-      const row = { [col]: scope.id, body, attachments: attachments as unknown as NonNullable<Json>, reply_to: reply?.id ?? null };
+      const row = { ...(scope.kind === 'dm' ? { conversation_id: scope.id } : scope.kind === 'group' ? { group_id: scope.id } : { channel_id: scope.id }), body, attachments: attachments as unknown as NonNullable<Json>, reply_to: reply?.id ?? null };
       const { data, error: err } = await supabase.from('messages').insert([row]).select().single();
       if (err) throw err;
       if (scope.kind === 'dm') void notifyPush('dm', String(data.id));
