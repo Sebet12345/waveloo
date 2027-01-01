@@ -13,9 +13,11 @@ import { initSounds, playMessageSound, wantsMessageSound } from './sounds';
 import { IconMenu, IconPhone, IconPlus, IconSettings, IconUsers, IconVideo } from './icons';
 import { CallPanel, useCalls } from './calls';
 import { GamesButton } from './Games';
+import { CreateGroup, GroupSettings, useGroups } from './Groups';
+import { GroupCallPanel, useGroupCalls } from './groupCalls';
 
 type Dm = { id: string; peer: Profile };
-type Target = { t: 'friends' } | { t: 'dm'; id: string } | { t: 'channel'; id: string };
+type Target = { t: 'friends' } | { t: 'dm'; id: string } | { t: 'channel'; id: string } | { t: 'group'; id: string };
 type MyRole = { space_id: string; user_id: string; role_id: string };
 const STATUS_KEY = 'nova.status';
 
@@ -36,7 +38,7 @@ export default function Shell({ userId }: { userId: string }) {
   const [space, setSpace] = useState<string | null>(null);
   const [target, setTarget] = useState<Target | null>({ t: 'friends' });
   const [unread, setUnread] = useState<Record<string, number>>({});
-  const [modal, setModal] = useState<'settings' | 'space' | 'add' | null>(null);
+  const [modal, setModal] = useState<'settings' | 'space' | 'add' | 'group-create' | 'group-settings' | null>(null);
   const [showMembers, setShowMembers] = useState(true);
   const [navOpen, setNavOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState('Appearance');
@@ -52,6 +54,9 @@ export default function Shell({ userId }: { userId: string }) {
   const blockedProfiles = useMemo(() => rawBlockedProfiles.map(resolve), [rawBlockedProfiles, resolve]);
   // Space-Spitznamen gehören zum Hauptprofil und werden beim Zweitprofil ausgeblendet.
   const members = useMemo(() => rawMembers.map((m) => ({ ...m, profile: resolve(m.profile), nickname: altOwners?.has(m.user_id) ? null : m.nickname })), [rawMembers, resolve, altOwners]);
+  const groupData = useGroups(userId);
+  const groupMembers = useMemo(() => groupData.members.map((m) => ({ ...m, profile: resolve(m.profile) })), [groupData.members, resolve]);
+  const friendProfiles = useMemo(() => friends.filter((f) => f.status === 'accepted').map((f) => f.a.id === userId ? f.b : f.a), [friends, userId]);
 
   // ───────── data loading ─────────
   const loadMe = useCallback(async () => {
@@ -116,13 +121,13 @@ export default function Shell({ userId }: { userId: string }) {
     const ch = supabase.channel('inbox').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (e) => {
       const m = e.new as Message; const L = live.current;
       if (!L.me || m.sender_id === userId || L.blocked.has(m.sender_id)) return;
-      const scope = (m.conversation_id ?? m.channel_id)!;
+      const scope = (m.conversation_id ?? m.channel_id ?? m.group_id)!;
       const active = L.target && L.target.t !== 'friends' ? L.target.id : null;
       if (active === scope && document.hasFocus()) return;
       setUnread((u) => ({ ...u, [scope]: (u[scope] ?? 0) + 1 }));
       const mention = new RegExp(`(^|\\W)@(${L.me.username}|everyone)\\b`, 'i').test(m.body);
       const dm = L.dms.find((d) => d.id === scope);
-      if (wantsMessageSound({ own: false, dm: !!dm, mention, chatOpen: false, status: L.status, enabled: getPrefs().sound })) playMessageSound();
+      if (wantsMessageSound({ own: false, dm: !!dm || !!m.group_id, mention, chatOpen: false, status: L.status, enabled: getPrefs().sound })) playMessageSound();
       if (!getPrefs().notify || L.status === 'dnd' || !(dm || mention) || document.hasFocus() || !('Notification' in window) || Notification.permission !== 'granted') return;
       const sender = dm?.peer.display_name ?? 'Someone';
       try { new Notification(dm ? sender : `#${L.channels.find((c) => c.id === scope)?.name ?? 'channel'}`, { body: m.body.slice(0, 100) || 'Attachment', tag: 'message' }); } catch { /* mobil: Push übernimmt */ }
@@ -132,6 +137,7 @@ export default function Shell({ userId }: { userId: string }) {
 
   useEffect(() => initSounds(), []);
   const calls = useCalls(userId, { dms, status, blocked, resolve });
+  const groupCalls = useGroupCalls(me, { groups: groupData.groups, members: groupMembers, calls: groupData.calls, status, busy: !!calls.call, reload: groupData.load });
   const activeId = target && target.t !== 'friends' ? target.id : null;
   const clearActive = useCallback(() => { if (activeId) setUnread((u) => (u[activeId] ? { ...u, [activeId]: 0 } : u)); }, [activeId]);
   useEffect(() => { clearActive(); window.addEventListener('focus', clearActive); return () => window.removeEventListener('focus', clearActive); }, [clearActive]);
@@ -223,13 +229,16 @@ export default function Shell({ userId }: { userId: string }) {
   const people = useMemo(() => {
     const map = new Map<string, Person>();
     if (target?.t === 'dm') { const d = dms.find((x) => x.id === target.id); if (d) map.set(d.peer.id, { profile: d.peer }); if (me) map.set(me.id, { profile: me }); }
+    else if (target?.t === 'group') groupMembers.filter((m) => m.group_id === target.id).forEach((m) => map.set(m.user_id, { profile: m.profile }));
     else members.forEach((m) => map.set(m.user_id, { profile: m.profile, nickname: m.nickname, color: roleColor(m.user_id) }));
     return map;
-  }, [target, dms, members, me, roleColor]);
+  }, [target, dms, members, groupMembers, me, roleColor]);
 
   if (!me || !altOwners) return <p className="center">{error || 'Loading…'}</p>;
   const channel = target?.t === 'channel' ? channels.find((c) => c.id === target.id) : undefined;
   const dm = target?.t === 'dm' ? dms.find((d) => d.id === target.id) : undefined;
+  const group = target?.t === 'group' ? groupData.groups.find((g) => g.id === target.id) : undefined;
+  const groupCall = group ? groupData.calls.find((c) => c.group_id === group.id) : undefined;
   const style = sp?.accent ? ({ '--accent': sp.accent } as CSSProperties) : undefined;
   const online = members.filter((m) => statusOf(m.user_id));
   const offline = members.filter((m) => !statusOf(m.user_id));
@@ -243,7 +252,7 @@ export default function Shell({ userId }: { userId: string }) {
 
   return (
     <div className={`app${navOpen ? ' nav-open' : ''}`} style={style}>
-      <header className="mobile-bar"><button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen(true)}><IconMenu /></button><b>{sp?.name ?? dm?.peer.display_name ?? (target?.t === 'friends' ? 'Friends' : brand.name)}</b></header>
+      <header className="mobile-bar"><button className="icon-btn" aria-label="Open navigation" onClick={() => setNavOpen(true)}><IconMenu /></button><b>{sp?.name ?? dm?.peer.display_name ?? group?.name ?? (target?.t === 'friends' ? 'Friends' : brand.name)}</b></header>
       {navOpen && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
       <nav className="rail" aria-label="Spaces">
         <button className={`tile${!space ? ' on' : ''}`} title="Home" onClick={() => { setSpace(null); setTarget({ t: 'friends' }); }}><img src={logo.url} alt="" />{!space ? null : (Object.entries(unread).some(([id, n]) => n && dms.some((d) => d.id === id)) && <i className="badge" />)}</button>
@@ -279,6 +288,8 @@ export default function Shell({ userId }: { userId: string }) {
                 <button key={d.id} className={`item${target?.t === 'dm' && target.id === d.id ? ' on' : ''}${unread[d.id] ? ' unread' : ''}`} onClick={() => setTarget({ t: 'dm', id: d.id })}>
                   <span className="av-wrap"><Avatar p={d.peer} size={26} /><Dot s={statusOf(d.peer.id)} /></span>
                   <span className="grow"><NameText name={d.peer.display_name} p={d.peer} /></span>{unread[d.id] ? <i className="badge">{unread[d.id]}</i> : null}</button>))}
+              <div className="group-list-head"><small className="cat">Groups</small><button className="icon-btn" aria-label="Create group" title="Create group" onClick={() => setModal('group-create')}><IconPlus /></button></div>
+              {groupData.groups.map((g) => <button key={g.id} className={`item${target?.t === 'group' && target.id === g.id ? ' on' : ''}${unread[g.id] ? ' unread' : ''}`} onClick={() => setTarget({ t: 'group', id: g.id })}><IconUsers /><span className="grow">{g.name}</span>{groupData.calls.some((c) => c.group_id === g.id) && <IconPhone />}{unread[g.id] ? <i className="badge">{unread[g.id]}</i> : null}</button>)}
             </div>
           </>
         )}
@@ -295,8 +306,11 @@ export default function Shell({ userId }: { userId: string }) {
       {dm && <Pane scope={{ kind: 'dm', id: dm.id }} me={me} title={dm.peer.display_name} topic={`@${dm.peer.username}${dm.peer.bio ? ` · ${dm.peer.bio}` : ''}`}
         people={people} blocked={blocked} canSend={!blocked.has(dm.peer.id)} canAttach canReact canModerate={false} onProfile={(p) => setCard({ p })}
         extra={<><GamesButton key={dm.id} me={me} conversationId={dm.id} peer={dm.peer} canStart={!blocked.has(dm.peer.id)} />
-          <button className="icon-btn" title="Start voice call" aria-label="Start voice call" disabled={!!calls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer)}><IconPhone /></button>
-          <button className="icon-btn" title="Start video call" aria-label="Start video call" disabled={!!calls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer, true)}><IconVideo /></button></>} />}
+          <button className="icon-btn" title="Start voice call" aria-label="Start voice call" disabled={!!calls.call || !!groupCalls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer)}><IconPhone /></button>
+          <button className="icon-btn" title="Start video call" aria-label="Start video call" disabled={!!calls.call || !!groupCalls.call || blocked.has(dm.peer.id)} onClick={() => calls.start(dm.id, dm.peer, true)}><IconVideo /></button></>} />}
+      {group && <Pane key={group.id} scope={{ kind: 'group', id: group.id }} me={me} title={group.name} topic={`${people.size} members`} people={people} blocked={blocked} canSend canAttach canReact canModerate={false} onProfile={(p) => setCard({ p })}
+        extra={<><button className="icon-btn" title={groupCall ? 'Join group call' : 'Start group call'} aria-label={groupCall ? 'Join group call' : 'Start group call'} disabled={!!calls.call || !!groupCalls.call} onClick={() => { void groupCalls.join(group, groupCall); }}><IconPhone /></button><button className="icon-btn" title="Group members" aria-label="Group members" onClick={() => setModal('group-settings')}><IconUsers /></button></>} />}
+      {target?.t === 'group' && !group && <main><p className="empty">This group is no longer available.</p></main>}
       {channel && sp && <Pane scope={{ kind: 'channel', id: channel.id }} me={me} title={`# ${channel.name}`} topic={channel.topic} people={people} blocked={blocked}
         canSend={canHere('send_messages')} canAttach={canHere('attach_files')} canReact={canHere('add_reactions')} canModerate={canHere('manage_messages')} onProfile={(p, nickname) => setCard({ p, nickname })}
         extra={<button className="icon-btn" title="Members" aria-label="Toggle members" onClick={() => setShowMembers(!showMembers)}><IconUsers /></button>} />}
@@ -304,6 +318,8 @@ export default function Shell({ userId }: { userId: string }) {
       {sp && showMembers && <aside className="members"><small className="cat">Online — {online.length}</small>{online.map(memberRow)}<small className="cat">Offline — {offline.length}</small>{offline.map(memberRow)}</aside>}
 
       <CallPanel c={calls} />
+      <GroupCallPanel c={groupCalls} groups={groupData.groups} />
+      {groupData.error && <p role="alert" className="toast">{groupData.error}</p>}
       {error && <p role="alert" className="toast" onClick={() => setError('')}>{error}</p>}
       {card && (() => {
         const shown = card.p.id === userId ? me : resolve(card.p);
@@ -316,6 +332,8 @@ export default function Shell({ userId }: { userId: string }) {
       {modal === 'space' && sp && <SpaceSettings space={sp} me={me} channels={spaceChannels} roles={roles.filter((r) => r.space_id === sp.id)} members={members} memberRoles={memberRoles}
         can={canHere} reload={() => { loadSpaces(); loadMembers(); }} onClose={() => setModal(null)} onGone={() => { setModal(null); setSpace(null); setTarget({ t: 'friends' }); loadSpaces(); }} />}
       {modal === 'add' && <AddSpace onClose={() => setModal(null)} onDone={async (id) => { await loadSpaces(); setSpace(id); setTarget(null); setModal(null); }} />}
+      {modal === 'group-create' && <CreateGroup friends={friendProfiles} onClose={() => setModal(null)} onCreated={async (id) => { await groupData.load(); setSpace(null); setTarget({ t: 'group', id }); setModal(null); }} />}
+      {modal === 'group-settings' && group && <GroupSettings group={group} me={me} members={groupMembers.filter((m) => m.group_id === group.id)} friends={friendProfiles} reload={groupData.load} onClose={() => setModal(null)} onLeft={() => { groupCalls.hangup(); setModal(null); setTarget({ t: 'friends' }); }} />}
     </div>
   );
 }

@@ -336,6 +336,40 @@ export type Database = {
           },
         ]
       }
+      group_call_members: {
+        Row: {
+          alive_at: string
+          call_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alive_at?: string
+          call_id: string
+          user_id: string
+        }
+        Update: {
+          alive_at?: string
+          call_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_call_members_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "group_calls"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_call_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_calls: {
         Row: {
           alive_at: string
@@ -917,6 +951,7 @@ export type Database = {
       }
       blocked_between: { Args: { a: string; b: string }; Returns: boolean }
       can_attach_scope: { Args: { scope: string }; Returns: boolean }
+      can_join_group_audio: { Args: { topic: string }; Returns: boolean }
       can_manage_space_icon: { Args: { scope: string }; Returns: boolean }
       can_read_scope: { Args: { scope: string }; Returns: boolean }
       create_group: {
@@ -930,12 +965,14 @@ export type Database = {
       has_perm: { Args: { perm: string; sid: string }; Returns: boolean }
       is_friend: { Args: { a: string; b: string }; Returns: boolean }
       is_member: { Args: { sid: string }; Returns: boolean }
+      join_group_call: { Args: { cid: string }; Returns: undefined }
       join_space: { Args: { invite_code: string }; Returns: string }
       kick_member: {
         Args: { do_ban?: boolean; sid: string; uid: string; why?: string }
         Returns: undefined
       }
       leave_group: { Args: { gid: string }; Returns: undefined }
+      leave_group_call: { Args: { cid: string }; Returns: undefined }
       leave_space: { Args: { sid: string }; Returns: undefined }
       open_dm: { Args: { other: string }; Returns: string }
       ping_group_call: { Args: { cid: string }; Returns: undefined }

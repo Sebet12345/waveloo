@@ -9,7 +9,7 @@ import { IconClip, IconClose, IconEdit, IconReply, IconSmile, IconTrash } from '
 import { notifyPush } from './push';
 
 export type Person = { profile: Profile; nickname?: string | null | undefined; color?: string | undefined };
-export type Scope = { kind: 'dm' | 'channel'; id: string };
+export type Scope = { kind: 'dm' | 'channel' | 'group'; id: string };
 type Props = {
   scope: Scope; me: Profile; title: string; topic?: string | null; extra?: ReactNode; people: Map<string, Person>; blocked: Set<string>;
   canSend: boolean; canAttach: boolean; canReact: boolean; canModerate: boolean; onProfile: (p: Profile, nickname?: string | null) => void;
@@ -45,7 +45,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   const anchor = useRef<number | null>(null);
   const chan = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const lastTyping = useRef(0);
-  const col = scope.kind === 'dm' ? 'conversation_id' : 'channel_id';
+  const col = scope.kind === 'dm' ? 'conversation_id' : scope.kind === 'group' ? 'group_id' : 'channel_id';
 
   const merge = useCallback((list: Message[]) => setMessages((old) =>
     [...new Map([...old, ...list].map((m) => [m.id, m])).values()].sort((a, b) => a.id - b.id)), []);
@@ -174,7 +174,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
         if (up.error) throw up.error;
         attachments.push({ path, name: f.name, size: f.size, type: f.type || 'application/octet-stream' });
       }
-      const row = { ...(scope.kind === 'dm' ? { conversation_id: scope.id } : { channel_id: scope.id }), body, attachments: attachments as unknown as NonNullable<Json>, reply_to: reply?.id ?? null };
+      const row = { [col]: scope.id, body, attachments: attachments as unknown as NonNullable<Json>, reply_to: reply?.id ?? null };
       const { data, error: err } = await supabase.from('messages').insert([row]).select().single();
       if (err) throw err;
       if (scope.kind === 'dm') void notifyPush('dm', String(data.id));

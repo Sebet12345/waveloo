@@ -57,7 +57,7 @@ export function Avatar({ p, name, path, size = 36, color, frame }: { p?: Profile
   if (!f || !f.style || f.style === 'none') return img;
   const pad = Math.max(2, Math.round(size * 0.09));
   const def = frameById(f.style);
-  if (def?.img) return <span className="frame fr-img" style={{ padding: pad }}>{img}<img className="frame-img" src={def.img} alt="" style={{ transform: `scale(${def.scale ?? 1.3})` }} /></span>;
+  if (def?.img) return <span className="frame fr-img" style={{ width: size, height: size }}>{img}<img className="frame-img" src={def.img} alt="" style={{ transform: `scale(${def.scale ?? 1.3})` }} /></span>;
   return <span className={`frame fr-${f.style}`} style={({ padding: pad, '--fc': f.color ?? undefined } as CSSProperties)}>{img}</span>;
 }
 

@@ -50,6 +50,13 @@
       "when": 1797489738391,
       "tag": "0006_groups_and_group_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798762500461,
+      "tag": "0007_finish_private_group_calls",
+      "breakpoints": true
     }
   ]
 }
