@@ -7,6 +7,7 @@ import { Avatar, EmojiPicker, Lightbox, NameText } from './ui';
 import { Emoji } from './emojis';
 import { IconClip, IconClose, IconEdit, IconReply, IconSmile, IconTrash } from './icons';
 import { notifyPush } from './push';
+import { VoicePreview, VoiceRecorder } from './VoiceMemo';
 
 export type Person = { profile: Profile; nickname?: string | null | undefined; color?: string | undefined };
 export type Scope = { kind: 'dm' | 'channel' | 'group'; id: string };
@@ -19,8 +20,13 @@ const MAX_FILE = 25 * 1048576;
 function AttachmentView({ a }: { a: Attachment }) {
   const [url, setUrl] = useState<string | null>(null);
   const [big, setBig] = useState(false);
+  const [audioError, setAudioError] = useState('');
   const img = a.type.startsWith('image/');
+  const audio = a.type.startsWith('audio/');
   useEffect(() => { if (img) signedUrl(a.path).then(setUrl); }, [a.path, img]);
+  if (audio) return <div className="voice-attachment"><small>{a.name.startsWith('Voice memo ') ? 'Voice memo' : a.name}</small>{url
+    ? <audio className="voice-player" controls preload="none" src={url} aria-label="Play voice memo" onError={() => setAudioError('Could not play this memo. Please try a recent browser.')} />
+    : <button type="button" onClick={async () => { try { const next = await signedUrl(a.path); if (next) { setUrl(next); setAudioError(''); } else setAudioError('Could not load this memo. Please try again.'); } catch { setAudioError('Could not load this memo. Please try again.'); } }}>Load voice memo</button>}{audioError && <small role="alert">{audioError}</small>}</div>;
   if (img) return url ? <><img className="att-img" src={url} alt={a.name} onClick={() => setBig(true)} />{big && <Lightbox url={url} name={a.name} onClose={() => setBig(false)} />}</> : <div className="att-img ph" />;
   return <button className="att-file" onClick={async () => { const u = await signedUrl(a.path); if (u) downloadFile(u, a.name); }}><IconClip /> <span>{a.name}</span><small>{fmtSize(a.size)}</small></button>;
 }
@@ -38,6 +44,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   const [typing, setTyping] = useState<Record<string, { name: string; until: number }>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [menu, setMenu] = useState<number | null>(null);
   const press = useRef<{ timer: number; x: number; y: number; fired: boolean }>({ timer: 0, x: 0, y: 0, fired: false });
   const section = useRef<HTMLElement>(null);
@@ -71,7 +78,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   }, [col, scope.id, merge, addReactions]);
 
   useEffect(() => {
-    setMessages([]); setReactions([]); setReply(null); setEdit(null); setDraft(''); setFiles([]); setError(''); setTyping({}); stick.current = true;
+    setMessages([]); setReactions([]); setReply(null); setEdit(null); setDraft(''); setFiles([]); setError(''); setTyping({}); setRecording(false); stick.current = true;
     const filter = `${col}=eq.${scope.id}`;
     const ch = supabase.channel(`scope:${scope.id}`, { config: { broadcast: { self: false } } })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter }, (e) => merge([e.new as Message]))
@@ -113,7 +120,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   }, [menu]);
 
   const cancelPress = () => window.clearTimeout(press.current.timer);
-  const skipMenu = (target: EventTarget) => !!(target as Element).closest('a, textarea, input, .tools, .pop');
+  const skipMenu = (target: EventTarget) => !!(target as Element).closest('a, textarea, input, audio, .voice-attachment, .tools, .pop');
 
   useLayoutEffect(() => {
     const el = section.current; if (!el) return;
@@ -164,7 +171,7 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
   async function send(e?: FormEvent) {
     e?.preventDefault();
     const body = draft.trim();
-    if ((!body && !files.length) || busy || !canSend) return;
+    if ((!body && !files.length) || busy || recording || !canSend) return;
     setBusy(true); setError('');
     try {
       const attachments: Attachment[] = [];
@@ -286,12 +293,13 @@ export default function Pane({ scope, me, title, topic, extra, people, blocked, 
       {canSend ? (
         <form className="composer" onSubmit={send}>
           {reply && <div className="bar">Replying to <b>{nameOf(reply.sender_id)}</b><button type="button" aria-label="Cancel reply" onClick={() => setReply(null)}><IconClose size={15} /></button></div>}
-          {files.length > 0 && <div className="bar files">{files.map((f, i) => <span key={i}><IconClip size={15} /> {f.name} <small>{fmtSize(f.size)}</small><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><IconClose size={15} /></button></span>)}</div>}
+          {files.length > 0 && <div className="bar files">{files.map((f, i) => <span key={i}><IconClip size={15} /> {f.name} <small>{fmtSize(f.size)}</small>{f.type.startsWith('audio/') && <VoicePreview file={f} />}<button type="button" disabled={busy} aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><IconClose size={15} /></button></span>)}</div>}
+          {canAttach && <div className={recording ? 'voice-bar active' : 'voice-bar'}><VoiceRecorder key={`${scope.kind}:${scope.id}`} disabled={busy || files.length >= 10} onReady={(file) => setFiles((old) => [...old, file].slice(0, 10))} onError={setError} onActive={setRecording} /></div>}
           <div className="input-row">
             {canAttach && <label className="icon-btn" title="Attach files" aria-label="Attach files"><IconClip /><input type="file" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ''; }} /></label>}
             <textarea rows={1} placeholder={`Message ${title}`} maxLength={4000} value={draft} onChange={(e) => onChange(e.target.value)} onKeyDown={onKey} onPaste={onPaste} />
             <button type="button" className="icon-btn" title="Wavelo emoji" aria-label="Choose a Wavelo emoji" onClick={() => setPick(pick === 'composer' ? null : 'composer')}><IconSmile /></button>
-            <button className="send" disabled={busy}>{busy ? '…' : 'Send'}</button>
+            <button className="send" disabled={busy || recording}>{busy ? '…' : 'Send'}</button>
             {pick === 'composer' && <div className="pop up"><EmojiPicker onPick={(e) => { setDraft(draft + e); setPick(null); }} /></div>}
           </div>
         </form>
